@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+
+:root {
+	background-color: var(--color-zinc-50);
+	color: var(--color-zinc-800);
+}
+
+@theme inline {
+	--font-inter: var(--font-inter);
+	--font-staatliches: var(--font-staatliches);
+}
