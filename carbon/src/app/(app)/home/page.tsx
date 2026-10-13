@@ -1,3 +1,10 @@
+import { ModelChunk } from '@/components/ui/ModelChunk';
+import { Suspense } from 'react';
+
 export default function Page() {
-	return <h1>Home</h1>;
+	return (
+		<Suspense fallback={'Loading...'}>
+			<ModelChunk make='Kawasaki' year={2017} />
+		</Suspense>
+	);
 }

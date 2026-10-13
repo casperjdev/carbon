@@ -7,6 +7,7 @@ import * as z from 'zod';
 import { TextBox } from '@/components/ui/TextBox';
 import { Button } from '@/components/ui/Button';
 import { signUpWithEmail } from '@/lib/auth';
+import { redirect } from 'next/navigation';
 
 type RegisterForm = z.infer<typeof registerSchema>;
 
@@ -22,6 +23,7 @@ export default function Page() {
 	});
 	const onSubmit: SubmitHandler<RegisterForm> = (data) => {
 		signUpWithEmail(data.username, data.email, data.password);
+		redirect('/home');
 	};
 
 	const password = watch('password');
@@ -31,7 +33,7 @@ export default function Page() {
 			<h1 className='font-staatliches text-center text-6xl '>Create an account</h1>
 
 			<div className='w-full flex flex-col gap-2 relative'>
-				<label htmlFor='username' className='font-extrabold font-staatliches text-xl'>
+				<label htmlFor='username' className=' font-staatliches text-xl'>
 					Username
 				</label>
 				<TextBox
@@ -46,7 +48,7 @@ export default function Page() {
 			</div>
 
 			<div className='w-full flex flex-col gap-2 relative'>
-				<label htmlFor='email' className='font-extrabold font-staatliches text-xl'>
+				<label htmlFor='email' className=' font-staatliches text-xl'>
 					E-mail Address
 				</label>
 				<TextBox
@@ -60,7 +62,7 @@ export default function Page() {
 			</div>
 
 			<div className='w-full flex flex-col gap-2 relative'>
-				<label htmlFor='password' className='font-extrabold font-staatliches text-xl'>
+				<label htmlFor='password' className=' font-staatliches text-xl'>
 					Choose a Password
 				</label>
 				<p>Your password must contain:</p>

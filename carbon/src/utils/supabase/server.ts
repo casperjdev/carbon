@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 export const createClient = async () => {
 	const cookieStore = await cookies();
@@ -13,7 +13,11 @@ export const createClient = async () => {
 				return cookieStore.getAll();
 			},
 			setAll(cookiesToSet) {
-				cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+				try {
+					cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+				} catch {
+					// Called from a Server Component; safe to ignore if middleware refreshes sessions
+				}
 			},
 		},
 	});
