@@ -5,7 +5,7 @@ import { Profile } from './Profile';
 
 export const Navbar = () => {
 	return (
-		<nav className='fixed inset-0 h-16 lg:px-16 px-4 flex flex-row items-center justify-between bg-neutral-200 text-zinc-800'>
+		<nav className='sticky inset-0 h-16 lg:px-16 px-4 flex flex-row items-center justify-between bg-neutral-200 text-zinc-800'>
 			<Sidebar />
 			<Link
 				href='/'

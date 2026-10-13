@@ -7,6 +7,7 @@ import * as z from 'zod';
 import { TextBox } from '@/components/ui/TextBox';
 import { Button } from '@/components/ui/Button';
 import { signInWithEmail, signUpWithEmail } from '@/lib/auth';
+import { redirect } from 'next/navigation';
 
 type LoginForm = z.infer<typeof loginSchema>;
 
@@ -22,7 +23,7 @@ export default function Page() {
 	});
 	const onSubmit: SubmitHandler<LoginForm> = (data) => {
 		const res = signInWithEmail(data.email, data.password);
-		console.log(res);
+		redirect('/home');
 	};
 
 	const password = watch('password');
@@ -32,7 +33,7 @@ export default function Page() {
 			<h1 className='font-staatliches text-center text-6xl '>Welcome back!</h1>
 
 			<div className='w-full flex flex-col gap-2 relative'>
-				<label htmlFor='email' className='font-extrabold font-staatliches text-xl'>
+				<label htmlFor='email' className=' font-staatliches text-xl'>
 					E-mail Address
 				</label>
 				<TextBox
@@ -43,7 +44,7 @@ export default function Page() {
 			</div>
 
 			<div className='w-full flex flex-col gap-2 relative'>
-				<label htmlFor='password' className='font-extrabold font-staatliches text-xl'>
+				<label htmlFor='password' className=' font-staatliches text-xl'>
 					Password
 				</label>
 
