@@ -19,7 +19,7 @@ export default async function Page({
 
 	return (
 		<Suspense key={JSON.stringify(filters)} fallback={'Loading...'}>
-			<ModelChunk filters={filters} chunkSize={5} pageSize={10} />
+			<ModelChunk filters={filters} chunkSize={10} pageSize={20} />
 		</Suspense>
 	);
 }
