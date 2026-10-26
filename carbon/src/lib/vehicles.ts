@@ -1,12 +1,11 @@
 'use server';
 
+import { mainstreamMakes } from '@/constants';
 import { normalizeName } from '@/utils';
 import { supabase as sb } from '@/utils/supabase/private';
+import { cache } from 'react';
 
-type UniqueMake = {
-	MakeId: number;
-	MakeName: string;
-};
+// unique make + model combo
 type MotoModelsInfo = {
 	Make_ID: number;
 	Make_Name: string;
@@ -14,27 +13,40 @@ type MotoModelsInfo = {
 	Model_Name: string;
 };
 
-export async function getAllMotoMakes(): Promise<UniqueMake[]> {
-	try {
-		const url = 'https://vpic.nhtsa.dot.gov/api/vehicles/GetMakesForVehicleType/moto?format=json';
-		const apiResponse = await fetch(url);
-		if (!apiResponse.ok) {
-			throw new Error(`Request failed. Response status: ${apiResponse.status}`);
-		}
-		const data = await apiResponse.json();
-		const resultData = data.Results;
-		const makeData: UniqueMake[] = [];
-		for (const item of resultData) {
-			const { MakeId, MakeName } = item;
-			makeData.push({ MakeId, MakeName });
-		}
-		return makeData;
-	} catch (err) {
-		console.error('Failed to fetch moto makes data', err);
-		throw err;
-	}
+// search filters
+export type Filters = { make?: string; year?: number; type?: string };
+
+// a single card (what is relevant to the front-end)
+export type Card = {
+	make: string;
+	model: string;
+	year: number;
+	type: string;
+	years: number[];
+};
+
+// search candidate - used for round-robin matching
+type Candidate = { make: string; model: string; makeKey: string; modelKey: string };
+// specs for a specific model that has multiple releases
+type SpecRow = { year: number; specs: any };
+
+// key for grouping yearly released by model
+const pairId = (makeKey: string, modelKey: string) => `${makeKey}|${modelKey}`;
+
+/*
+  Get all motorcycle types found in database.
+  Database is seeded periodically on new requests.
+*/
+export async function getAllMotoTypes() {
+	const { data: types } = await sb.from('motorcycle_types').select('type, models').order('type');
+
+	return types;
 }
 
+/*
+  Get all models from make name (and year, if provided)
+  Year parameter is optional.
+*/
 export async function getAllByMakeNameYear(
 	makeName: string,
 	makeYear?: number,
@@ -67,157 +79,202 @@ export async function getAllByMakeNameYear(
 	}
 }
 
-export async function getSpecsByMakeModelYear(
-	makeName: string,
-	modelName: string,
-	makeYear?: number,
-) {
-	const apiKey = process.env.APININJA_API_KEY;
+/*
+  Get Candidates for round-robin matching.
+  This prevents the list from getting stale (too much results of one make or model) when searching with no filters.
+*/
+const getCandidates = cache(async (make?: string, year?: number): Promise<Candidate[]> => {
+	const makes = make ? [make] : mainstreamMakes;
+	const settled = await Promise.allSettled(makes.map((m) => getAllByMakeNameYear(m, year)));
+	const lists = settled.flatMap((s) => (s.status === 'fulfilled' ? [s.value] : []));
 
-	const key = {
-		make_key: normalizeName(makeName),
-		model_key: normalizeName(modelName),
-		year: makeYear ?? 0,
-	};
-
-	const { data: row, error: readErr } = await sb
-		.from('motorcycle_specs')
-		.select('specs, fetched_at')
-		.match(key)
-		.maybeSingle();
-	if (readErr) console.error('Cache read failed', readErr); // fall through to the API
-
-	if (row) {
-		return row.specs;
+	const out: Candidate[] = [];
+	const seen = new Set<string>();
+	const longest = Math.max(0, ...lists.map((l) => l.length));
+	for (let i = 0; i < longest; i++) {
+		for (const list of lists) {
+			const m = list[i];
+			if (!m) continue;
+			const makeKey = normalizeName(m.Make_Name);
+			const modelKey = normalizeName(m.Model_Name);
+			const id = pairId(makeKey, modelKey);
+			if (seen.has(id)) continue;
+			seen.add(id);
+			out.push({ make: m.Make_Name, model: m.Model_Name, makeKey, modelKey });
+		}
 	}
+	return out;
+});
 
+// Get cached data from database to save requests
+async function readStored(cands: Candidate[], year?: number) {
+	const makeKeys = [...new Set(cands.map((c) => c.makeKey))];
+	const modelKeys = [...new Set(cands.map((c) => c.modelKey))];
+
+	let rowsQ = sb
+		.from('motorcycle_specs')
+		.select('make_key, model_key, year, specs')
+		.in('make_key', makeKeys)
+		.in('model_key', modelKeys);
+	if (year) rowsQ = rowsQ.in('year', [0, year]);
+
+	const missQ = sb
+		.from('motorcycle_misses')
+		.select('make_key, model_key')
+		.in('make_key', makeKeys)
+		.in('model_key', modelKeys)
+		.in('year', year ? [0, year] : [0]);
+
+	const [rowsRes, missRes] = await Promise.all([rowsQ, missQ]);
+	if (rowsRes.error) console.error('Cache read failed', rowsRes.error.message);
+
+	const rows = new Map<string, SpecRow[]>();
+	for (const r of rowsRes.data ?? []) {
+		const id = pairId(r.make_key, r.model_key);
+		const list = rows.get(id) ?? [];
+		list.push({ year: r.year, specs: r.specs });
+		rows.set(id, list);
+	}
+	const misses = new Set((missRes.data ?? []).map((r) => pairId(r.make_key, r.model_key)));
+	return { rows, misses };
+}
+
+/* UNUSED
+export async function getAllMotoMakes(): Promise<UniqueMake[]> {
 	try {
-		const baseUrl = 'https://api.api-ninjas.com/v1/motorcycles';
-		const params = new URLSearchParams();
-		params.append('make', makeName);
-
-		if (modelName) params.append('model', modelName);
-		if (makeYear) params.append('year', makeYear.toString());
-		if (!apiKey)
-			throw new Error(
-				'API key is missing. Please set the NEXT_PUBLIC_APININJA_API_KEY environment variable.',
-			);
-
-		const url = `${baseUrl}?${params.toString()}`;
-		const apiResponse = await fetch(url, {
-			method: 'GET',
-			headers: {
-				'X-Api-Key': apiKey,
-				'Content-Type': 'application/json',
-			},
-		});
+		const url = 'https://vpic.nhtsa.dot.gov/api/vehicles/GetMakesForVehicleType/moto?format=json';
+		const apiResponse = await fetch(url);
 		if (!apiResponse.ok) {
 			throw new Error(`Request failed. Response status: ${apiResponse.status}`);
 		}
 		const data = await apiResponse.json();
-
-		if (!Array.isArray(data)) return null;
-
-		const matches = data.filter(
-			(r) =>
-				normalizeName(r.make) === key.make_key &&
-				normalizeName(r.model) === key.model_key &&
-				(!makeYear || Number(r.year) === makeYear),
-		);
-
-		if (matches.length === 0) return null;
-
-		const best = matches.reduce((a, b) => (Number(b.year) > Number(a.year) ? b : a));
-
-		const rows = matches
-			.filter((r) => Number.isFinite(Number(r.year)))
-			.map((r) => ({
-				make_key: key.make_key,
-				model_key: key.model_key,
-				year: Number(r.year),
-				specs: r,
-				fetched_at: new Date().toISOString(),
-			}));
-
-		if (!makeYear) {
-			rows.push({ ...rows.find((r) => r.year === Number(best.year))!, year: 0 });
+		const resultData = data.Results;
+		const makeData: UniqueMake[] = [];
+		for (const item of resultData) {
+			const { MakeId, MakeName } = item;
+			makeData.push({ MakeId, MakeName });
 		}
-
-		const { error: writeErr } = await sb
-			.from('motorcycle_specs')
-			.upsert(rows, { onConflict: 'make_key,model_key,year' });
-		if (writeErr) console.error('Cache write failed', writeErr.message, writeErr.code);
-
-		return best;
+		return makeData;
 	} catch (err) {
-		console.error('Failed to fetch specs data', err);
+		console.error('Failed to fetch moto makes data', err);
 		throw err;
 	}
-}
+} */
 
-export async function getCachedSpecsForModels(
-	makeName: string,
-	modelNames: string[],
-	year?: number,
-) {
-	const makeKey = normalizeName(makeName);
-	const yearKey = year ?? 0;
-	const modelKeys = [...new Set(modelNames.map(normalizeName))];
+// Get data about a model for the first time (if no database record exists)
+async function getModel(c: Candidate, year?: number): Promise<SpecRow[]> {
+	const apiKey = process.env.APININJA_API_KEY;
+	if (!apiKey) throw new Error('APININJA_API_KEY is not set.');
 
-	const { data: cached } = await sb
-		.from('motorcycle_specs')
-		.select('model_key, specs')
-		.eq('make_key', makeKey)
-		.eq('year', yearKey)
-		.in('model_key', modelKeys);
+	const params = new URLSearchParams({ make: c.make, model: c.model });
+	if (year) params.append('year', String(year));
 
-	return {
-		specsByKey: new Map(cached?.map((r) => [r.model_key, r.specs])),
-	};
-}
-
-export type Card = { make: string; model: string; year: string; type: string };
-
-export async function getModelChunk(make: string, year: number, cursor: number, size = 6) {
-	const all = await getAllByMakeNameYear(make, year);
-	const seen = new Set<string>();
-	const candidates = all.filter((m) => {
-		const k = normalizeName(m.Model_Name);
-		if (seen.has(k)) return false;
-		seen.add(k);
-		return true;
+	const res = await fetch(`https://api.api-ninjas.com/v1/motorcycles?${params}`, {
+		headers: { 'X-Api-Key': apiKey },
 	});
+	if (!res.ok) throw new Error(`API Ninjas responded ${res.status}`);
+	const data = await res.json();
 
-	const slice = candidates.slice(cursor, cursor + size);
-	const { specsByKey } = await getCachedSpecsForModels(
-		make,
-		slice.map((m) => m.Model_Name),
-		year,
-	);
+	const byYear = new Map<number, any>();
+	if (Array.isArray(data)) {
+		for (const r of data) {
+			const y = Number(r.year);
+			if (
+				Number.isFinite(y) &&
+				normalizeName(r.make) === c.makeKey &&
+				normalizeName(r.model) === c.modelKey &&
+				(!year || y === year) &&
+				!byYear.has(y)
+			) {
+				byYear.set(y, r);
+			}
+		}
+	}
 
-	const results = await Promise.all(
-		slice.map(async (m): Promise<Card | null> => {
-			const k = normalizeName(m.Model_Name);
+	if (byYear.size === 0) {
+		const { error } = await sb
+			.from('motorcycle_misses')
+			.upsert({ make_key: c.makeKey, model_key: c.modelKey, year: year ?? 0 });
+		if (error) console.error('Miss write failed', error.message);
+		return [];
+	}
 
-			let specs = specsByKey.get(k) ?? null;
-			if (!specs) {
+	const now = new Date().toISOString();
+	const yearRows = [...byYear.entries()].map(([y, specs]) => ({ year: y, specs }));
+	const toStore = yearRows.map((r) => ({
+		make_key: c.makeKey,
+		model_key: c.modelKey,
+		year: r.year,
+		specs: r.specs,
+		fetched_at: now,
+	}));
+
+	if (!year) {
+		const newest = yearRows.reduce((a, b) => (b.year > a.year ? b : a));
+		toStore.push({ ...toStore.find((r) => r.year === newest.year)!, year: 0 });
+	}
+
+	const { error } = await sb
+		.from('motorcycle_specs')
+		.upsert(toStore, { onConflict: 'make_key,model_key,year' });
+	if (error) console.error('Cache write failed', error.message, error.code);
+
+	return yearRows;
+}
+
+// Get chunk of models with filters applied
+export async function getModelChunk(filters: Filters, cursor: number, size = 6, need = size) {
+	const all = await getCandidates(filters.make, filters.year);
+	const slice = all.slice(cursor, cursor + size);
+	const { rows, misses } = await readStored(slice, filters.year);
+	const wantedType = filters.type?.toLowerCase();
+
+	const perModel = await Promise.all(
+		slice.map(async (c): Promise<Card | null> => {
+			const id = pairId(c.makeKey, c.modelKey);
+			if (misses.has(id)) return null;
+
+			const stored = rows.get(id) ?? [];
+			const resolved = filters.year ? stored.length > 0 : stored.some((r) => r.year === 0);
+
+			let yearRows: SpecRow[];
+			if (resolved) {
+				yearRows = stored.filter((r) => r.year > 0);
+			} else {
 				try {
-					specs = await getSpecsByMakeModelYear(m.Make_Name, m.Model_Name, year);
+					yearRows = await getModel(c, filters.year);
 				} catch (err) {
-					console.error('Specs lookup failed', m.Model_Name, err);
+					console.error('Specs lookup failed', c.model, err);
 					return null;
 				}
 			}
-			return specs
-				? { make: m.Make_Name, model: m.Model_Name, year: specs.year, type: specs.type }
-				: null;
+
+			const matching = yearRows
+				.filter((r) => !filters.year || r.year === filters.year)
+				.filter((r) => !wantedType || String(r.specs.type ?? '').toLowerCase() === wantedType)
+				.sort((a, b) => b.year - a.year);
+
+			if (matching.length === 0) return null;
+			return {
+				make: c.make,
+				model: c.model,
+				year: matching[0].year,
+				type: matching[0].specs.type ?? 'Unknown',
+				years: matching.map((r) => r.year),
+			};
 		}),
 	);
 
-	const nextCursor = cursor + slice.length;
-	return {
-		items: results.filter((r): r is Card => r !== null),
-		nextCursor,
-		done: nextCursor >= candidates.length,
-	};
+	const items: Card[] = [];
+	let consumed = slice.length;
+	for (let i = 0; i < perModel.length; i++) {
+		if (perModel[i]) items.push(perModel[i]!);
+		if (items.length === need) {
+			consumed = i + 1;
+			break;
+		}
+	}
+
+	const nextCursor = cursor + consumed;
+	return { items, nextCursor, done: nextCursor >= all.length };
 }
