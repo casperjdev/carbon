@@ -1,0 +1,17 @@
+export const mainstreamMakes = [
+	'KAWASAKI',
+	'YAMAHA',
+	'HONDA',
+	'DUCATI',
+	'HARLEY-DAVIDSON',
+	'SUZUKI',
+	'BMW',
+	'KTM',
+	'TRIUMPH',
+	'ROYAL ENFIELD',
+	'APRILIA',
+	'PIAGGIO',
+	'MORGAN',
+	'CFMOTO',
+	'BENELLI',
+];
