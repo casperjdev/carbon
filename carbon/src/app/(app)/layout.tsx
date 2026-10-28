@@ -1,4 +1,5 @@
-import { Navbar } from '@/components/ui/Navbar';
+import { Footer } from '@/components/ui/footer/Footer';
+import { Navbar } from '@/components/ui/navbar/Navbar';
 import { ReactNode } from 'react';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -6,6 +7,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 		<>
 			<Navbar />
 			{children}
+			<Footer />
 		</>
 	);
 }

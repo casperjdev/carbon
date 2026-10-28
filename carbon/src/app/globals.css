@@ -9,3 +9,21 @@
 	--font-inter: var(--font-inter);
 	--font-staatliches: var(--font-staatliches);
 }
+
+::view-transition-old(.loader-fade-out) {
+	animation: loader-fade-out 200ms ease-in-out both;
+}
+
+::view-transition-new(.loader-fade-out) {
+	animation: none;
+}
+
+@keyframes loader-fade-out {
+	from {
+		opacity: 1;
+	}
+
+	to {
+		opacity: 0;
+	}
+}
