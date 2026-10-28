@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { mainstreamMakes } from '@/constants';
 import type { Filters } from '@/lib/vehicles';
-import { ModelChunk } from '@/components/ui/ModelChunk';
+import { ModelChunk } from '@/components/browse/ModelChunk';
 
 export default async function Page({
 	searchParams,

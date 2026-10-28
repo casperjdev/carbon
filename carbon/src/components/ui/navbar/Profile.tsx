@@ -1,19 +1,21 @@
 import Link from 'next/link';
-import { Button } from './Button';
-import { getUser } from '@/lib/auth';
-import { User } from 'lucide-react';
+import { Button } from '../Button';
+import { User as UserIcon } from 'lucide-react';
+import { User } from '@supabase/supabase-js';
 
-export const Profile = async () => {
-	const user = await getUser();
+type ProfileProps = {
+	user: User | null;
+};
 
+export const Profile = async ({ user }: ProfileProps) => {
 	return (
 		<>
-			{user.data.user ? (
+			{user ? (
 				<Link className='flex flex-row gap-2 justify-center items-center' href={'/account'}>
-					<User size={32} />
+					<UserIcon size={32} />
 					<div className='flex flex-col justify-center -space-y-1'>
-						<span className='text-sm font-bold'>{user.data.user?.user_metadata.display_name}</span>
-						<span className='text-xs'>{user.data.user.email}</span>
+						<span className='text-sm font-bold'>{user?.user_metadata.display_name}</span>
+						<span className='text-xs'>{user.email}</span>
 					</div>
 				</Link>
 			) : (
