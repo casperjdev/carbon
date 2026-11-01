@@ -2,13 +2,14 @@
 
 import { User } from '@supabase/supabase-js';
 import { ArrowLeft, ArrowRight, Menu, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { SidebarItem } from './SidebarItem';
 import { sidebarLinks, sidebarMenus, sidebarProtectedLinks } from '@/constants';
 import { Button } from '../Button';
 import { Logo } from '../Logo';
+import { normalizeName } from '@/utils';
 
 type SidebarProps = {
 	user: User | null;
@@ -26,17 +27,51 @@ type SidebarDropdownState = {
 
 export const Sidebar = ({ user, items }: SidebarProps) => {
 	const pathname = usePathname();
+	const searchParams = useSearchParams();
+	const sidebar = useRef<HTMLElement>(null!);
 	const [open, setOpen] = useState(false);
 	const [dropdown, setDropdown] = useState<SidebarDropdownState>({
 		open: false,
 		menu: 'brands',
 	});
 
-	function toggleSidebar() {}
+	function resetAll() {
+		setOpen(false);
+		setDropdown({ open: false, menu: 'brands' });
+	}
 
 	useEffect(() => {
-		setOpen(false);
-	}, [pathname]);
+		resetAll();
+	}, [pathname, searchParams]);
+
+	useEffect(() => {
+		if (!open) return;
+
+		const onFocusIn = (e: FocusEvent) => {
+			if (!sidebar.current?.contains(e.target as Node)) resetAll();
+		};
+		const onKeyDown = (e: KeyboardEvent) => {
+			if (e.key === 'Escape') resetAll();
+		};
+
+		document.addEventListener('focusin', onFocusIn);
+		document.addEventListener('keydown', onKeyDown);
+		return () => {
+			document.removeEventListener('focusin', onFocusIn);
+			document.removeEventListener('keydown', onKeyDown);
+		};
+	}, [open]);
+
+	useEffect(() => {
+		if (!open) return;
+
+		const original = document.body.style.overflow;
+		document.body.style.overflow = 'hidden';
+
+		return () => {
+			document.body.style.overflow = original;
+		};
+	}, [open]);
 
 	return (
 		<>
@@ -49,6 +84,7 @@ export const Sidebar = ({ user, items }: SidebarProps) => {
 			<div
 				className={`fixed z-400 inset-0 w-svw h-svh ${open ? 'pointer-events-auto bg-zinc-200/50 backdrop-blur-sm' : 'pointer-events-none bg-zinc-200/0 backdrop-blur-none'} transition-[background-color,backdrop-filter] duration-200 ease-in-out`}></div>
 			<aside
+				ref={sidebar}
 				className={`fixed inset-0 md:w-lg w-full h-svh py-16 overflow-x-hidden z-500 bg-neutral-200 transition-transform ease-in-out duration-200 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
 				<Logo
 					color='currentColor'
@@ -69,7 +105,7 @@ export const Sidebar = ({ user, items }: SidebarProps) => {
 							<div className='flex flex-col'>
 								<Link
 									href={'/browse'}
-									className='mb-2 flex flex-row items-center gap-1 text-lg cursor-pointer transition-all duration-100 ease-in-out hover:translate-x-4 hover:opacity-50 lg:px-16 px-4 hover:font-bold'>
+									className='mb-2 flex flex-row items-center gap-1 text-xl cursor-pointer transition-all duration-100 ease-in-out hover:translate-x-4 hover:opacity-50 lg:px-16 px-4 hover:font-bold'>
 									Browse all motorcycles <ArrowRight size={16} />
 								</Link>
 								{sidebarMenus.map((item) => (
@@ -96,7 +132,7 @@ export const Sidebar = ({ user, items }: SidebarProps) => {
 								</div>
 							) : (
 								<div className='flex flex-col items-center justify-center gap-8 lg:px-16 px-4'>
-									<h1 className='text-lg text-center'>
+									<h1 className='text-xl text-center'>
 										Join <span className='font-bold'>carbon</span> for free to enhance your browsing
 										experience
 									</h1>
@@ -114,7 +150,7 @@ export const Sidebar = ({ user, items }: SidebarProps) => {
 						<div className='flex flex-col flex-1 min-h-0'>
 							<span
 								onClick={() => setDropdown((prev) => ({ ...prev, open: false }))}
-								className='mb-2 flex flex-row items-center gap-1 text-lg cursor-pointer transition-all duration-100 ease-in-out hover:translate-x-4 hover:opacity-50 lg:px-16 px-4 hover:font-bold'>
+								className='mb-2 flex flex-row items-center gap-1 text-xl cursor-pointer transition-all duration-100 ease-in-out hover:translate-x-4 hover:opacity-50 lg:px-16 px-4 hover:font-bold'>
 								<ArrowLeft size={16} /> Back
 							</span>
 							<div className='flex flex-col overflow-x-hidden overflow-y-scroll min-h-0 flex-1'>
@@ -122,7 +158,7 @@ export const Sidebar = ({ user, items }: SidebarProps) => {
 									items[dropdown.menu].map((value) => (
 										<SidebarItem
 											key={value}
-											href={`/browse?${sidebarMenus.find((i) => i.name === dropdown.menu)?.slug}=${encodeURIComponent(value)}`}>
+											href={`/browse?${sidebarMenus.find((i) => i.name === dropdown.menu)?.slug}=${encodeURIComponent(normalizeName(value))}`}>
 											{value}
 										</SidebarItem>
 									))}

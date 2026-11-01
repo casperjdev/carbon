@@ -21,7 +21,7 @@ export const Navbar = async () => {
 	};
 
 	return (
-		<nav className='sticky inset-0 h-16 w-full bg-neutral-200 text-zinc-800'>
+		<nav className='sticky z-500 inset-0 h-16 w-full bg-neutral-200 text-zinc-800'>
 			<div className='w-full h-full max-w-7xl mx-auto lg:px-16 px-4 flex flex-row items-center justify-between'>
 				<Sidebar user={data.user} items={items} />
 				<Link

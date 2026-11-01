@@ -14,14 +14,38 @@ type MotoModelsInfo = {
 };
 
 export type Filters = {
-	make?: string;
-	year?: number;
-	type?: string;
+	makes?: string[];
+	years?: number[];
+	types?: string[];
 };
+
+type NormalizedFilters = {
+	makes: string[];
+	years: number[];
+	types: Set<string>;
+};
+
+export type MakesList = {
+	make_key: string;
+	make: string;
+	models: number;
+}[];
+
+export type TypesList = {
+	type: string;
+	models: number;
+}[];
+
+export type YearsList = {
+	year: string;
+	models: number;
+}[];
 
 export type Card = {
 	make: string;
 	model: string;
+	makeKey: string;
+	modelKey: string;
 	year: number;
 	type: string;
 	years: number[];
@@ -62,11 +86,12 @@ type ChunkResult = {
 };
 
 const pairId = (makeKey: string, modelKey: string) => `${makeKey}|${modelKey}`;
+const missId = (id: string, year: number) => `${id}|${year}`;
 
 const INITIAL_CHUNK_SIZE = 8;
 const MAX_CHUNK_SIZE = 32;
 
-export async function getAllMotoTypes() {
+export async function getAllMotoTypes(): Promise<TypesList> {
 	const { data, error } = await sb.from('motorcycle_types').select('type, models').order('type');
 
 	if (error) {
@@ -77,7 +102,7 @@ export async function getAllMotoTypes() {
 	return data ?? [];
 }
 
-export async function getAllMotoMakes() {
+export async function getAllMotoMakes(): Promise<MakesList> {
 	const { data, error } = await sb
 		.from('motorcycle_makes')
 		.select('make_key, make, models')
@@ -91,7 +116,7 @@ export async function getAllMotoMakes() {
 	return data ?? [];
 }
 
-export async function getAllMotoYears() {
+export async function getAllMotoYears(): Promise<YearsList> {
 	const { data, error } = await sb
 		.from('motorcycle_years')
 		.select('year, models')
@@ -153,18 +178,18 @@ export async function getAllByMakeNameYear(
 }
 
 export const getModelCandidates = cache(
-	async (make?: string, year?: number): Promise<Candidate[]> => {
-		const makes = make?.trim() ? [make.trim()] : mainstreamMakes;
+	async (makesKey: string, yearsKey: string): Promise<Candidate[]> => {
+		const makes = makesKey ? makesKey.split('|') : mainstreamMakes;
+		const years: (number | undefined)[] = yearsKey ? yearsKey.split(',').map(Number) : [undefined];
 
-		const results = await Promise.allSettled(makes.map((name) => getAllByMakeNameYear(name, year)));
+		const jobs = makes.flatMap((name) => years.map((y) => getAllByMakeNameYear(name, y)));
+		const results = await Promise.allSettled(jobs);
 
-		// Do not silently claim the candidate list is exhausted if every source
-		// failed. Partial success is allowed, as before.
 		const lists = results.flatMap((result) =>
 			result.status === 'fulfilled' ? [result.value] : [],
 		);
 
-		if (lists.length === 0 && makes.length > 0) {
+		if (lists.length === 0 && jobs.length > 0) {
 			throw new Error('Could not retrieve motorcycle candidates from vPIC');
 		}
 
@@ -202,7 +227,7 @@ export const getModelCandidates = cache(
 
 async function readStored(
 	candidates: Candidate[],
-	year?: number,
+	years?: number[],
 ): Promise<{
 	rows: Map<string, SpecRow[]>;
 	misses: Set<string>;
@@ -224,21 +249,16 @@ async function readStored(
 		.in('make_key', makeKeys)
 		.in('model_key', modelKeys);
 
-	if (year) {
-		rowsQuery = rowsQuery.in('year', [0, year]);
+	if (years?.length) {
+		rowsQuery = rowsQuery.in('year', [0, ...years]);
 	}
 
 	let missQuery = sb
 		.from('motorcycle_misses')
 		.select('make_key, model_key, year')
 		.in('make_key', makeKeys)
-		.in('model_key', modelKeys);
-
-	if (year) {
-		missQuery = missQuery.eq('year', year);
-	} else {
-		missQuery = missQuery.eq('year', 0);
-	}
+		.in('model_key', modelKeys)
+		.in('year', years?.length ? years : [0]);
 
 	const [rowsResult, missesResult] = await Promise.all([rowsQuery, missQuery]);
 
@@ -264,9 +284,8 @@ async function readStored(
 
 	for (const row of (missesResult.data ?? []) as MissRow[]) {
 		const id = pairId(row.make_key, row.model_key);
-
 		if (candidateIds.has(id)) {
-			misses.add(id);
+			misses.add(missId(id, Number(row.year)));
 		}
 	}
 
@@ -396,46 +415,50 @@ async function getModel(candidate: Candidate, year?: number): Promise<SpecRow[]>
 async function resolveCandidate(
 	candidate: Candidate,
 	stored: SpecRow[],
-	knownMiss: boolean,
-	filters: Filters,
+	misses: Set<string>,
+	filters: NormalizedFilters,
 ): Promise<Card | null> {
-	const requestedYear = filters.year;
-	const wantedType = filters.type?.trim().toLowerCase();
+	const id = pairId(candidate.makeKey, candidate.modelKey);
+	const { years, types } = filters;
 
-	const exactYearExists =
-		requestedYear !== undefined && stored.some((row) => row.year === requestedYear);
+	const targets = years.length ? years : [0];
+	const collected: SpecRow[] = [];
 
-	const allYearsResolved = stored.some((row) => row.year === 0);
+	await Promise.all(
+		targets.map(async (target) => {
+			const have =
+				target === 0 ? stored.some((r) => r.year === 0) : stored.some((r) => r.year === target);
 
-	let yearRows: SpecRow[];
+			if (have) {
+				collected.push(...stored.filter((r) => r.year > 0 && (target === 0 || r.year === target)));
+				return;
+			}
 
-	if (requestedYear !== undefined && exactYearExists) {
-		yearRows = stored.filter((row) => row.year > 0);
-	} else if (requestedYear === undefined && allYearsResolved) {
-		yearRows = stored.filter((row) => row.year > 0);
-	} else if (knownMiss) {
-		return null;
-	} else {
-		try {
-			yearRows = await getModel(candidate, requestedYear);
-		} catch (error) {
-			console.error('Specs lookup failed', candidate.make, candidate.model, requestedYear, error);
+			if (misses.has(missId(id, target))) return;
 
-			return null;
-		}
-	}
+			try {
+				const fetched = await getModel(candidate, target || undefined);
+				collected.push(...fetched);
+			} catch (error) {
+				console.error('Specs lookup failed', candidate.make, candidate.model, target, error);
+			}
+		}),
+	);
 
-	const matching = yearRows
-		.filter((row) => !requestedYear || row.year === requestedYear)
-		.filter((row) => {
-			if (!wantedType) return true;
+	const byYear = new Map<number, SpecRow>();
+	for (const row of collected) byYear.set(row.year, row);
 
-			return (
-				String(row.specs.type ?? '')
-					.trim()
-					.toLowerCase() === wantedType
-			);
-		})
+	const matching = [...byYear.values()]
+		.filter((row) => !years.length || years.includes(row.year))
+		.filter(
+			(row) =>
+				types.size === 0 ||
+				types.has(
+					String(row.specs.type ?? '')
+						.trim()
+						.toLowerCase(),
+				),
+		)
 		.sort((a, b) => b.year - a.year);
 
 	if (matching.length === 0) return null;
@@ -443,6 +466,8 @@ async function resolveCandidate(
 	return {
 		make: candidate.make,
 		model: candidate.model,
+		makeKey: candidate.makeKey,
+		modelKey: candidate.modelKey,
 		year: matching[0].year,
 		type: String(matching[0].specs.type ?? 'Unknown'),
 		years: matching.map((row) => row.year),
@@ -450,7 +475,13 @@ async function resolveCandidate(
 }
 
 export async function getModelChunk(filters: Filters, cursor = 0, size = 16): Promise<ChunkResult> {
-	const all = await getModelCandidates(filters.make, filters.year);
+	const normalized: NormalizedFilters = {
+		makes: [...new Set((filters.makes ?? []).map((m) => m.trim()).filter(Boolean))].sort(),
+		years: [...new Set((filters.years ?? []).filter(Number.isInteger))].sort((a, b) => b - a),
+		types: new Set((filters.types ?? []).map((t) => t.trim().toLowerCase()).filter(Boolean)),
+	};
+
+	const all = await getModelCandidates(normalized.makes.join('|'), normalized.years.join(','));
 
 	const pageSize = Math.max(0, Math.floor(size));
 	let nextCursor = Math.max(0, Math.floor(cursor));
@@ -471,15 +502,15 @@ export async function getModelChunk(filters: Filters, cursor = 0, size = 16): Pr
 		const end = Math.min(nextCursor + chunkSize, all.length);
 		const candidates = all.slice(nextCursor, end);
 
-		const { rows, misses } = await readStored(candidates, filters.year);
+		const { rows, misses } = await readStored(candidates, normalized.years);
 
 		const results = await Promise.all(
 			candidates.map((candidate) =>
 				resolveCandidate(
 					candidate,
 					rows.get(pairId(candidate.makeKey, candidate.modelKey)) ?? [],
-					misses.has(pairId(candidate.makeKey, candidate.modelKey)),
-					filters,
+					misses,
+					normalized,
 				),
 			),
 		);
@@ -505,19 +536,11 @@ export async function getModelChunk(filters: Filters, cursor = 0, size = 16): Pr
 
 		if (pageFilledAt !== null) {
 			nextCursor += pageFilledAt + 1;
-		} else {
-			nextCursor = end;
-		}
-
-		if (items.length < pageSize) {
-			chunkSize = Math.min(chunkSize * 2, MAX_CHUNK_SIZE);
+			break;
 		}
 
 		nextCursor = end;
-
-		if (items.length < pageSize) {
-			chunkSize = Math.min(chunkSize * 2, MAX_CHUNK_SIZE);
-		}
+		chunkSize = Math.min(chunkSize * 2, MAX_CHUNK_SIZE);
 	}
 
 	return {

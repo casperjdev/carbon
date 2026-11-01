@@ -4,7 +4,7 @@ import { ReactNode } from 'react';
 export default function AuthLayout({ children }: { children: ReactNode }) {
 	return (
 		<>
-			<main className='bg-neutral-200 text-zinc-800 relative h-svh w-full lg:max-w-2xl mr-auto flex flex-col justify-center items-center'>
+			<main className='px-4 bg-neutral-200 text-zinc-800 relative h-svh w-full lg:max-w-2xl mr-auto flex flex-col justify-center items-center'>
 				<Logo
 					color='currentColor'
 					className='w-full h-full absolute inset-0 opacity-50 text-zinc-50'
