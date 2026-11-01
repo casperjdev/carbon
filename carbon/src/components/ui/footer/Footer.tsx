@@ -20,7 +20,7 @@ export const Footer = () => {
 				</div>
 				{footerMenus.map((menu) => (
 					<div className='lg:flex-1 md:w-full flex-1 flex-col flex' key={menu.title}>
-						<h1 className='font-bold text-lg'>{menu.title}</h1>
+						<h1 className='font-bold text-xl'>{menu.title}</h1>
 						{menu.items.map((i) => (
 							<FooterItem key={`${menu.title}-${i.label}`} href={i.href || undefined}>
 								{i.label}

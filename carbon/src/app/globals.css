@@ -27,3 +27,29 @@
 		opacity: 0;
 	}
 }
+
+@utility pattern-* {
+	--pattern-color: currentColor;
+
+	background-size: 10px 10px;
+	background-position: fixed;
+	background-image: repeating-linear-gradient(
+		--value([angle]),
+		var(--pattern-color) 0px,
+		var(--pattern-color) 6px,
+		transparent 0px,
+		transparent 50.1%
+	);
+}
+
+@utility pattern-thin-* {
+	background-size: 10px 10px;
+	background-position: fixed;
+	background-image: repeating-linear-gradient(
+		--value([angle]),
+		currentColor 0px,
+		currentColor 2px,
+		transparent 0px,
+		transparent 50.1%
+	);
+}

@@ -1,5 +1,7 @@
 import { Filters, getModelChunk } from '@/lib/vehicles';
 import { Suspense } from 'react';
+import { ModelCard, ModelCardSkeleton } from './ModelCard';
+import { LoadMore } from './LoadMore';
 
 type ModelChunkProps = {
 	filters: Filters;
@@ -26,41 +28,33 @@ export async function ModelChunk({
 
 	const total = found + result.items.length;
 	const hasMore = !result.done && total < pageSize;
+	const pageFull = total >= pageSize;
 
 	return (
 		<>
 			{result.items.map((item) => (
-				<div className='flex flex-row gap-2' key={`${item.make}-${item.model}-${item.year}`}>
-					<p>{item.make}</p>
-					<p>{item.model}</p>
-					<p>{item.year}</p>
-					<p>{item.type}</p>
-					<p>{item.years.join(', ')}</p>
-				</div>
+				<ModelCard {...item} key={`${item.makeKey}-${item.modelKey}-${item.year}`} />
 			))}
 
-			{hasMore && (
-				<Suspense fallback={<ChunkSkeleton />}>
-					<ModelChunk
+			{!result.done &&
+				(pageFull ? (
+					<LoadMore
 						filters={filters}
 						cursor={result.nextCursor}
-						found={total}
-						depth={depth + 1}
-						chunkSize={chunkSize}
-						pageSize={pageSize}
+						fallback={<ModelCardSkeleton count={chunkSize} />}
 					/>
-				</Suspense>
-			)}
+				) : (
+					<Suspense fallback={<ModelCardSkeleton count={chunkSize} />}>
+						<ModelChunk
+							filters={filters}
+							cursor={result.nextCursor}
+							found={total}
+							depth={depth + 1}
+							chunkSize={chunkSize}
+							pageSize={pageSize}
+						/>
+					</Suspense>
+				))}
 		</>
-	);
-}
-
-function ChunkSkeleton() {
-	return (
-		<div className='flex flex-row gap-2' aria-label='Loading motorcycles'>
-			<div className='h-5 w-24 animate-pulse rounded bg-neutral-200' />
-			<div className='h-5 w-32 animate-pulse rounded bg-neutral-200' />
-			<div className='h-5 w-16 animate-pulse rounded bg-neutral-200' />
-		</div>
 	);
 }

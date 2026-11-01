@@ -30,7 +30,7 @@ export default function Page() {
 
 	return (
 		<form onSubmit={handleSubmit(onSubmit)} className='w-full flex flex-col gap-8'>
-			<h1 className='font-staatliches text-center text-6xl '>Create an account</h1>
+			<h1 className='font-staatliches text-center text-5xl'>Create an account</h1>
 
 			<div className='w-full flex flex-col gap-2 relative'>
 				<label htmlFor='username' className=' font-staatliches text-xl'>
