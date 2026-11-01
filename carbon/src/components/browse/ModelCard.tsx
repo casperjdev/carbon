@@ -41,15 +41,15 @@ export const ModelCardSkeleton = ({ count }: { count: number }) => {
 	return (
 		<>
 			{[...Array(count).keys()].map((i) => (
-				<div className='flex flex-col h-48' key={`skeleton-${i}`}>
+				<div className='flex flex-col h-64' key={`skeleton-${i}`}>
 					<div className='text-zinc-50 font-bold text-xs flex flex-row'>
 						<span className='bg-zinc-800 p-1 w-12 h-6 rounded-tl-md flex flex-row gap-1'></span>
 						<span className='bg-zinc-600 p-1 w-12 h-6 rounded-tr-md flex flex-row gap-1'></span>
 					</div>
 					<div className='bg-zinc-50 rounded-b-md rounded-tr-md shadow-2xl relative overflow-hidden flex-1'>
-						<div className='flex flex-row h-full'>
-							<div className='flex-1 flex justify-center items-center bg-neutral-200 animate-pulse'></div>
-							<div className='flex-1 p-2'>
+						<div className='md:flex flex-row h-full'>
+							<div className='md:flex-1 flex justify-center items-center md:static absolute max-md:size-full bg-neutral-200 animate-pulse'></div>
+							<div className='flex-1 p-2 h-full text-end'>
 								<div className='h-6 bg-neutral-200 animate-pulse rounded-md' />
 								<div className='h-9 bg-neutral-200 animate-pulse rounded-md' />
 								<div className='h-6 bg-neutral-200 animate-pulse rounded-md' />
