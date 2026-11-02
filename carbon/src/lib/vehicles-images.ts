@@ -7,7 +7,7 @@ export interface VehicleQuery {
   year?: string;
 }
 
-export async function fetchMotorcycleImage(make: string, model: string, year?: number): Promise<string | null>{
+export async function fetchMotorcycleImage(make: string, model: string, year?: string): Promise<string | null>{
   if (!make || !model) return null;
   const apiKey = process.env.CARIMAGES_API_KEY;
   const apiSecret = process.env.CARIMAGES_SECRET_KEY;
@@ -15,8 +15,8 @@ export async function fetchMotorcycleImage(make: string, model: string, year?: n
     console.error('Missing CarImages credentials in .env.local');
     return null;
   }
-  const cleanMake = encodeURIComponent(make.trim());
-  const cleanModel = encodeURIComponent(model.replace(/\(.*\)/g, '').trim());
+  const cleanMake = encodeURIComponent(make.trim().toLowerCase());
+  const cleanModel = encodeURIComponent(model.replace(/\(.*\)/g, '').trim().toLowerCase());
   const storedImgUrl = await getMotorcycleImageFromDB(cleanMake, cleanModel, year?.toString());
   if (storedImgUrl) {
     return storedImgUrl;
@@ -66,18 +66,18 @@ export async function fetchBatchMotorcycleImages(
     return { originalIndex: index, raw: v, make_key, model_key, year };
   });
 
-  const orString = normalizedBatch
-    .map(v => `and(make_key.eq.${v.make_key},model_key.eq.${v.model_key},year.eq.${v.year})`)
-    .join(',');
+  const uniqueModelKeys = [...new Set(normalizedBatch.map(v => v.model_key))];
+
 
   const { data: existingRecords, error: dbError } = await supabase
     .from('motorcycle_images') 
-    .select('make_key, model_key, year, image_url') 
-    .or(orString);
+    .select('make_key, model_key, year, image_url')
+    .in('model_key', uniqueModelKeys); 
 
   if (dbError) {
     console.error("Supabase fetch error:", dbError.message);
   }
+
 
   const existingMap = new Map<string, string>();
   (existingRecords ?? []).forEach(record => {
@@ -90,9 +90,9 @@ export async function fetchBatchMotorcycleImages(
   normalizedBatch.forEach((v) => {
     const key = `${v.make_key}|${v.model_key}|${v.year}`;
     if (existingMap.has(key)) {
-      results[v.originalIndex] = existingMap.get(key) as string;
+      results[v.originalIndex] = existingMap.get(key) as string; 
     } else {
-      missingVehicles.push(v);
+      missingVehicles.push(v); 
     }
   });
 
@@ -122,14 +122,14 @@ export async function fetchBatchMotorcycleImages(
       if (response.ok) {
         const data = await response.json();
         if (data?.urls && Array.isArray(data.urls)) {
-          
           const recordsToInsert: any[] = [];
-          const expirationDate = new Date();
-          expirationDate.setSeconds(expirationDate.getSeconds() + 604800);
 
           missingVehicles.forEach((mv, i) => {
             const fetchedUrl = data.urls[i] || null;
             results[mv.originalIndex] = fetchedUrl;
+            const expirationDate = new Date();
+            expirationDate.setSeconds(expirationDate.getSeconds() + 604800);
+            
             if (fetchedUrl) {
               recordsToInsert.push({
                 make_key: mv.make_key, 
