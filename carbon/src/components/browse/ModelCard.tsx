@@ -1,10 +1,17 @@
 import { Card } from '@/lib/vehicles';
 import { Logo } from '../ui/Logo';
 import { SVGProps, FC } from 'react';
+import { fetchMotorcycleImage } from '@/lib/vehicles-images';
+import Image from 'next/image';
 
 type SvgComponent = FC<SVGProps<SVGElement>>;
 
-export const ModelCard = async (item: Card) => {
+type ModelCardProps = {
+	item: Card;
+	imageUrl: string;
+};
+
+export const ModelCard = async ({ item, imageUrl }: ModelCardProps) => {
 	const brand = item.makeKey;
 	const { default: BrandLogo } = (await import(`@/assets/brands/${brand}.svg`)) as {
 		default: SvgComponent;
@@ -24,7 +31,13 @@ export const ModelCard = async (item: Card) => {
 			<div className='bg-zinc-50 rounded-b-md rounded-tr-md shadow-2xl relative overflow-hidden flex-1 hover:bg-neutral-200 transition-colors duration-200 ease-in-out cursor-pointer'>
 				<div className='md:flex flex-row h-full'>
 					<div className='md:flex-1 flex justify-center items-center md:static absolute max-md:size-full'>
-						<Logo size={128} />
+						<Image
+							src={imageUrl}
+							width={512}
+							height={512}
+							alt={`${item.makeKey}-${item.modelKey}-image`}
+							className='w-full h-full object-contain object-center'
+						/>
 					</div>
 					<div className='flex-1 p-2 h-full text-end'>
 						<h2 className=''>{item.make}</h2>

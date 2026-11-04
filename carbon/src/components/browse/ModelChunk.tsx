@@ -2,6 +2,7 @@ import { Filters, getModelChunk } from '@/lib/vehicles';
 import { Suspense } from 'react';
 import { ModelCard, ModelCardSkeleton } from './ModelCard';
 import { LoadMore } from './LoadMore';
+import { fetchBatchMotorcycleImages, fetchMotorcycleImage } from '@/lib/vehicles-images';
 
 type ModelChunkProps = {
 	filters: Filters;
@@ -30,10 +31,23 @@ export async function ModelChunk({
 	const hasMore = !result.done && total < pageSize;
 	const pageFull = total >= pageSize;
 
+	const batchItems = result.items.map((i) => {
+		return {
+			make: i.make,
+			model: i.model,
+			year: i.year.toString(),
+		};
+	});
+	const images = await fetchBatchMotorcycleImages(batchItems);
+
 	return (
 		<>
-			{result.items.map((item) => (
-				<ModelCard {...item} key={`${item.makeKey}-${item.modelKey}-${item.year}`} />
+			{result.items.map((item, index) => (
+				<ModelCard
+					item={item}
+					imageUrl={images[index]!}
+					key={`${item.makeKey}-${item.modelKey}-${item.year}`}
+				/>
 			))}
 
 			{!result.done &&
