@@ -1,7 +1,5 @@
 import { Card } from '@/lib/vehicles';
-import { Logo } from '../ui/Logo';
 import { SVGProps, FC } from 'react';
-import { fetchMotorcycleImage } from '@/lib/vehicles-images';
 import Image from 'next/image';
 
 type SvgComponent = FC<SVGProps<SVGElement>>;
@@ -29,8 +27,8 @@ export const ModelCard = async ({ item, imageUrl }: ModelCardProps) => {
 				</span>
 			</div>
 			<div className='bg-zinc-50 rounded-b-md rounded-tr-md shadow-2xl relative overflow-hidden flex-1 hover:bg-neutral-200 transition-colors duration-200 ease-in-out cursor-pointer'>
-				<div className='md:flex flex-row h-full'>
-					<div className='md:flex-1 flex justify-center items-center md:static absolute max-md:size-full'>
+				<div className='md:flex flex-row h-full relative z-0'>
+					<div className='md:flex-1 flex justify-center items-center md:static absolute -z-10 inset-0 max-md:size-full'>
 						<Image
 							src={imageUrl}
 							width={512}
@@ -39,8 +37,8 @@ export const ModelCard = async ({ item, imageUrl }: ModelCardProps) => {
 							className='w-full h-full object-contain object-center'
 						/>
 					</div>
-					<div className='flex-1 p-2 h-full text-end'>
-						<h2 className=''>{item.make}</h2>
+					<div className='flex-1 p-2 h-full max-md:w-max ml-auto text-end max-md:bg-linear-90 from-0% from-transparent to-100% to-zinc-50'>
+						<h2 className='font-bold'>{item.make}</h2>
 						<h2 className='font-staatliches text-3xl'>{item.model}</h2>
 						<p className='text-zinc-600'>Latest release: {item.year}</p>
 					</div>
