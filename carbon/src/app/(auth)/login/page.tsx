@@ -8,6 +8,7 @@ import { TextBox } from '@/components/ui/TextBox';
 import { Button } from '@/components/ui/Button';
 import { signInWithEmail, signUpWithEmail } from '@/lib/auth';
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 
 type LoginForm = z.infer<typeof loginSchema>;
 
@@ -29,12 +30,12 @@ export default function Page() {
 	const password = watch('password');
 
 	return (
-		<form onSubmit={handleSubmit(onSubmit)} className='w-full flex flex-col gap-8'>
+		<form onSubmit={handleSubmit(onSubmit)} className='w-full flex flex-col items-center gap-8'>
 			<h1 className='font-staatliches text-center text-5xl'>Welcome back!</h1>
 
 			<div className='w-full flex flex-col gap-2 relative'>
-				<label htmlFor='email' className=' font-staatliches text-xl'>
-					E-mail Address
+				<label htmlFor='email' className='font-extralight text-3xl'>
+					E-MAIL ADDRESS
 				</label>
 				<TextBox
 					placeholder='Enter E-Mail...'
@@ -44,8 +45,8 @@ export default function Page() {
 			</div>
 
 			<div className='w-full flex flex-col gap-2 relative'>
-				<label htmlFor='password' className=' font-staatliches text-xl'>
-					Password
+				<label htmlFor='password' className='font-extralight text-3xl'>
+					PASSWORD
 				</label>
 
 				<TextBox
@@ -59,6 +60,11 @@ export default function Page() {
 			<Button type='submit' className='w-max mx-auto'>
 				Sign In
 			</Button>
+
+			<Link href={'/register'}>
+				New to <span className='font-staatliches'>CARBON</span>?{' '}
+				<span className='font-bold'>Sign Up</span>
+			</Link>
 		</form>
 	);
 }

@@ -20,10 +20,10 @@ export const Profile = async ({ user }: ProfileProps) => {
 				</Link>
 			) : (
 				<div className='flex flex-row gap-2 justify-center items-center'>
-					<Link href={'/signin'}>
+					<Link href={'/login'}>
 						<Button>Sign in</Button>
 					</Link>
-					<Link href={'/signup'}>
+					<Link href={'/register'}>
 						<Button variant='clear'>Sign Up</Button>
 					</Link>
 				</div>

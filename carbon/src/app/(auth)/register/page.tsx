@@ -8,6 +8,7 @@ import { TextBox } from '@/components/ui/TextBox';
 import { Button } from '@/components/ui/Button';
 import { signUpWithEmail } from '@/lib/auth';
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 
 type RegisterForm = z.infer<typeof registerSchema>;
 
@@ -29,12 +30,12 @@ export default function Page() {
 	const password = watch('password');
 
 	return (
-		<form onSubmit={handleSubmit(onSubmit)} className='w-full flex flex-col gap-8'>
+		<form onSubmit={handleSubmit(onSubmit)} className='w-full flex flex-col items-center gap-8'>
 			<h1 className='font-staatliches text-center text-5xl'>Create an account</h1>
 
 			<div className='w-full flex flex-col gap-2 relative'>
-				<label htmlFor='username' className=' font-staatliches text-xl'>
-					Username
+				<label htmlFor='username' className='font-extralight text-3xl'>
+					USERNAME
 				</label>
 				<TextBox
 					placeholder='Enter username...'
@@ -48,8 +49,8 @@ export default function Page() {
 			</div>
 
 			<div className='w-full flex flex-col gap-2 relative'>
-				<label htmlFor='email' className=' font-staatliches text-xl'>
-					E-mail Address
+				<label htmlFor='email' className='font-extralight text-3xl'>
+					E-MAIL ADDRESS
 				</label>
 				<TextBox
 					placeholder='Enter E-Mail...'
@@ -62,8 +63,8 @@ export default function Page() {
 			</div>
 
 			<div className='w-full flex flex-col gap-2 relative'>
-				<label htmlFor='password' className=' font-staatliches text-xl'>
-					Choose a Password
+				<label htmlFor='password' className='font-extralight text-3xl'>
+					CHOOSE A PASSWORD
 				</label>
 				<p>Your password must contain:</p>
 				<ul className='font-bold'>
@@ -96,6 +97,11 @@ export default function Page() {
 			<Button type='submit' className='w-max mx-auto'>
 				Sign Up
 			</Button>
+
+			<Link href={'/login'}>
+				Already on <span className='font-staatliches'>CARBON</span>?{' '}
+				<span className='font-bold'>Sign In</span>
+			</Link>
 		</form>
 	);
 }

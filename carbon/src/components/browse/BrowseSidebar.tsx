@@ -45,7 +45,7 @@ export const BrowseSidebar = ({ makes, types, years, filters }: BrowseFiltersPro
 
 			<div className='lg:hidden block'>
 				<span
-					className='fixed top-32 left-0 bg-neutral-200 shadow-2xl p-2 z-400 cursor-pointer rounded-r-md'
+					className='fixed top-32 right-0 bg-neutral-200 shadow-2xl p-2 z-400 cursor-pointer rounded-l-md border-zinc-600 border-y border-l'
 					onClick={() => setOpen(true)}>
 					<Filter size={32} />
 				</span>
