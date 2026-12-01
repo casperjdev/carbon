@@ -1,6 +1,8 @@
 import { Card } from '@/lib/vehicles';
 import { SVGProps, FC } from 'react';
 import Image from 'next/image';
+import { ModelYearSelector } from './ModelYearSelector';
+import { ModelCardShell } from './ModelCardShell';
 
 type SvgComponent = FC<SVGProps<SVGElement>>;
 
@@ -26,24 +28,22 @@ export const ModelCard = async ({ item, imageUrl }: ModelCardProps) => {
 					{item.type.toUpperCase()}
 				</span>
 			</div>
-			<div className='bg-zinc-50 rounded-b-md rounded-tr-md shadow-2xl relative overflow-hidden flex-1 hover:bg-neutral-200 transition-colors duration-200 ease-in-out cursor-pointer'>
-				<div className='md:flex flex-row h-full relative z-0'>
-					<div className='md:flex-1 flex justify-center items-center md:static absolute -z-10 inset-0 max-md:size-full'>
-						<Image
-							src={imageUrl}
-							width={512}
-							height={512}
-							alt={`${item.makeKey}-${item.modelKey}-image`}
-							className='w-full h-full object-contain object-center'
-						/>
-					</div>
-					<div className='flex-1 p-2 h-full max-md:w-max ml-auto text-end max-md:bg-linear-90 from-0% from-transparent to-100% to-zinc-50'>
-						<h2 className='font-bold'>{item.make}</h2>
-						<h2 className='font-staatliches text-3xl'>{item.model}</h2>
-						<p className='text-zinc-600'>Latest release: {item.year}</p>
-					</div>
+			<ModelCardShell selector={<ModelYearSelector item={item} />}>
+				<div className='flex justify-center items-center absolute -z-10 inset-0 max-md:size-full w-1/2'>
+					<Image
+						src={imageUrl}
+						width={512}
+						height={512}
+						alt={`${item.makeKey}-${item.modelKey}-image`}
+						className='w-full h-full object-contain object-center'
+					/>
 				</div>
-			</div>
+				<div className='p-2 h-full w-max ml-auto text-end bg-linear-90 from-0% from-transparent to-100% to-zinc-50'>
+					<h2 className='font-extralight text-3xl -mb-3'>{item.make}</h2>
+					<h2 className='font-staatliches text-5xl'>{item.model}</h2>
+					<p className='text-zinc-600'>Latest release: {item.year}</p>
+				</div>
+			</ModelCardShell>
 		</div>
 	);
 };

@@ -28,7 +28,6 @@ export async function ModelChunk({
 	const result = await getModelChunk(filters, cursor, Math.min(chunkSize, remaining));
 
 	const total = found + result.items.length;
-	const hasMore = !result.done && total < pageSize;
 	const pageFull = total >= pageSize;
 
 	const batchItems = result.items.map((i) => {

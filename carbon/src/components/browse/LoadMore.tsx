@@ -30,7 +30,7 @@ export function LoadMore({
 				setStatus('loading');
 				loadMore(filters, cursor).then(setNext, () => setStatus('error'));
 			},
-			{ rootMargin: '200px' }, // start loading before the user reaches the bottom
+			{ rootMargin: '600px' }, // start loading before the user reaches the bottom
 		);
 
 		observer.observe(el);
