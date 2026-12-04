@@ -16,5 +16,7 @@ export async function loadMore(filters: Filters, cursor: number) {
 
 	const safeCursor = Number.isInteger(cursor) && cursor > 0 ? cursor : 0;
 
-	return <ModelChunk filters={safe} cursor={safeCursor} chunkSize={3} pageSize={15} />;
+	return (
+		<ModelChunk infinite={true} filters={safe} cursor={safeCursor} chunkSize={3} pageSize={15} />
+	);
 }
