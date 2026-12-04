@@ -13,7 +13,7 @@ export const ModelYearSelector = ({ item }: ModelYearSelectorProps) => {
 			<div className='grid grid-cols-4 gap-2'>
 				{item.years.map((year) => (
 					<Link
-						href={`/item/${item.makeKey}-${item.modelKey}-${item.year}`}
+						href={`/item/${item.makeKey}_${item.modelKey}_${item.year}`}
 						key={`${item.makeKey}-${item.modelKey}-${year}`}
 						className='rounded-md sm:text-3xl bg-neutral-200/50 hover:bg-zinc-50 transition-colors duration-200 ease-in-out px-3 py-1 grid place-items-center font-staatliches border'>
 						{year}

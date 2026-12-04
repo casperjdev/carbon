@@ -82,3 +82,78 @@ export const footerMenus = [
 		],
 	},
 ];
+
+export const specGroups = [
+	{
+		title: 'Engine',
+		fields: [
+			{ key: 'engine', label: 'Configuration' },
+			{ key: 'displacement', label: 'Displacement' },
+			{ key: 'bore_stroke', label: 'Bore × stroke' },
+			{ key: 'compression', label: 'Compression' },
+			{ key: 'valves_per_cylinder', label: 'Valves per cylinder' },
+			{ key: 'fuel_control', label: 'Valvetrain' },
+			{ key: 'fuel_system', label: 'Fuel system' },
+			{ key: 'cooling', label: 'Cooling' },
+			{ key: 'lubrication', label: 'Lubrication' },
+			{ key: 'ignition', label: 'Ignition' },
+			{ key: 'starter', label: 'Starter' },
+		],
+	},
+	{
+		title: 'Performance',
+		fields: [
+			{ key: 'power', label: 'Power' },
+			{ key: 'torque', label: 'Torque' },
+			{ key: 'top_speed', label: 'Top speed' },
+		],
+	},
+	{
+		title: 'Drivetrain',
+		fields: [
+			{ key: 'gearbox', label: 'Gearbox' },
+			{ key: 'transmission', label: 'Final drive' },
+			{ key: 'clutch', label: 'Clutch' },
+		],
+	},
+	{
+		title: 'Chassis & suspension',
+		fields: [
+			{ key: 'frame', label: 'Frame' },
+			{ key: 'front_suspension', label: 'Front suspension' },
+			{ key: 'rear_suspension', label: 'Rear suspension' },
+			{ key: 'front_wheel_travel', label: 'Front wheel travel' },
+			{ key: 'rear_wheel_travel', label: 'Rear wheel travel' },
+		],
+	},
+	{
+		title: 'Brakes & tires',
+		fields: [
+			{ key: 'front_brakes', label: 'Front brakes' },
+			{ key: 'rear_brakes', label: 'Rear brakes' },
+			{ key: 'front_tire', label: 'Front tire' },
+			{ key: 'rear_tire', label: 'Rear tire' },
+		],
+	},
+	{
+		title: 'Dimensions & weight',
+		fields: [
+			{ key: 'total_length', label: 'Length' },
+			{ key: 'total_width', label: 'Width' },
+			{ key: 'total_height', label: 'Height' },
+			{ key: 'wheelbase', label: 'Wheelbase' },
+			{ key: 'seat_height', label: 'Seat height' },
+			{ key: 'ground_clearance', label: 'Ground clearance' },
+			{ key: 'dry_weight', label: 'Dry weight' },
+			{ key: 'total_weight', label: 'Wet weight' },
+		],
+	},
+	{
+		title: 'Fuel & emissions',
+		fields: [
+			{ key: 'fuel_capacity', label: 'Fuel capacity' },
+			{ key: 'fuel_consumption', label: 'Fuel consumption' },
+			{ key: 'emission', label: 'Emissions' },
+		],
+	},
+] as const;

@@ -6,6 +6,7 @@ import { fetchBatchMotorcycleImages, fetchMotorcycleImage } from '@/lib/vehicles
 
 type ModelChunkProps = {
 	filters: Filters;
+	infinite: boolean;
 	cursor?: number;
 	found?: number;
 	depth?: number;
@@ -15,6 +16,7 @@ type ModelChunkProps = {
 
 export async function ModelChunk({
 	filters,
+	infinite = false,
 	cursor = 0,
 	found = 0,
 	depth = 0,
@@ -50,7 +52,7 @@ export async function ModelChunk({
 			))}
 
 			{!result.done &&
-				(pageFull ? (
+				(pageFull && infinite ? (
 					<LoadMore
 						filters={filters}
 						cursor={result.nextCursor}
@@ -60,6 +62,7 @@ export async function ModelChunk({
 					<Suspense fallback={<ModelCardSkeleton count={chunkSize} />}>
 						<ModelChunk
 							filters={filters}
+							infinite={infinite}
 							cursor={result.nextCursor}
 							found={total}
 							depth={depth + 1}

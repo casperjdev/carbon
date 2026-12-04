@@ -85,6 +85,16 @@ type ChunkResult = {
 	done: boolean;
 };
 
+export type SingleMotorcycleDetail = {
+	make: string;
+	model: string;
+	makeKey: string;
+	modelKey: string;
+	year: number;
+	specs: SpecRow['specs'];
+	years: number[];
+};
+
 const pairId = (makeKey: string, modelKey: string) => `${makeKey}|${modelKey}`;
 const missId = (id: string, year: number) => `${id}|${year}`;
 
@@ -224,6 +234,16 @@ export const getModelCandidates = cache(
 		return output;
 	},
 );
+
+async function getSingleCandidate(makeKey: string, modelKey: string): Promise<Candidate | null> {
+	const makeName = mainstreamMakes.find((m) => normalizeName(m) === makeKey);
+	if (!makeName) return null;
+
+	const list = await getAllByMakeNameYear(makeName);
+	const item = list.find((i) => normalizeName(i.Model_Name) === modelKey);
+
+	return item ? { make: item.Make_Name, model: item.Model_Name, makeKey, modelKey } : null;
+}
 
 async function readStored(
 	candidates: Candidate[],
@@ -547,5 +567,70 @@ export async function getModelChunk(filters: Filters, cursor = 0, size = 16): Pr
 		items: items.slice(0, pageSize),
 		nextCursor,
 		done: nextCursor >= all.length,
+	};
+}
+
+export type MotorcycleDetail = {
+	make: string;
+	model: string;
+	makeKey: string;
+	modelKey: string;
+	year: number;
+	specs: SpecRow['specs'];
+	years: number[];
+};
+
+export async function getSingleMotorcycle(
+	makeKey: string,
+	modelKey: string,
+	year: number,
+): Promise<MotorcycleDetail | null> {
+	if (!Number.isInteger(year) || year < 1950 || year > 2030) return null;
+
+	const { data, error } = await sb
+		.from('motorcycle_specs')
+		.select('year, specs')
+		.eq('make_key', makeKey)
+		.eq('model_key', modelKey)
+		.gt('year', 0)
+		.order('year', { ascending: false });
+
+	if (error) {
+		console.error('Failed to read motorcycle', makeKey, modelKey, error);
+		throw new Error('Failed to read motorcycle');
+	}
+
+	let rows: SpecRow[] = (data ?? []).map((r) => ({ year: Number(r.year), specs: r.specs }));
+	let hit = rows.find((r) => r.year === year);
+
+	// 2. miss: resolve display names, then fetch through the existing cache-writing path
+	if (!hit) {
+		const known = rows[0]?.specs;
+		const candidate: Candidate | null = known
+			? {
+					make: String(known.make ?? ''),
+					model: String(known.model ?? ''),
+					makeKey,
+					modelKey,
+				}
+			: await getSingleCandidate(makeKey, modelKey);
+
+		if (!candidate?.make || !candidate.model) return null;
+
+		const fetched = await getModel(candidate, year);
+		hit = fetched.find((r) => r.year === year);
+		if (!hit) return null;
+
+		rows = [...rows, hit].sort((a, b) => b.year - a.year);
+	}
+
+	return {
+		make: String(hit.specs.make ?? makeKey),
+		model: String(hit.specs.model ?? modelKey),
+		makeKey,
+		modelKey,
+		year,
+		specs: hit.specs,
+		years: rows.map((r) => r.year),
 	};
 }

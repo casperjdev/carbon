@@ -4,14 +4,11 @@ import { getAllMotoMakes, getAllMotoTypes, getAllMotoYears, type Filters } from 
 import { ModelChunk } from '@/components/browse/ModelChunk';
 import { BrowseFilters } from '@/components/browse/BrowseFilters';
 import { ModelCardSkeleton } from '@/components/browse/ModelCard';
-import { normalizeName } from '@/utils';
+import { normalizeName, toArray } from '@/utils';
 import { Filter, FilterIcon } from 'lucide-react';
 import { BrowseSidebar } from '@/components/browse/BrowseSidebar';
 
 type Param = string | string[] | undefined;
-
-const toArray = (value: Param): string[] =>
-	value === undefined ? [] : Array.isArray(value) ? value : [value];
 
 export default async function Page({
 	searchParams,
@@ -57,7 +54,7 @@ export default async function Page({
 				<BrowseSidebar {...{ makes, types, years, filters }} />
 				<div className='flex-5 grid 2xl:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-2 lg:px-8 px-2 py-8'>
 					<Suspense key={JSON.stringify(filters)} fallback={<ModelCardSkeleton count={3} />}>
-						<ModelChunk filters={filters} chunkSize={3} pageSize={15} />
+						<ModelChunk infinite filters={filters} chunkSize={3} pageSize={15} />
 					</Suspense>
 				</div>
 			</div>
