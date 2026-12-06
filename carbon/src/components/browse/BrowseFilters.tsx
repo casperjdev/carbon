@@ -1,14 +1,16 @@
 'use client';
 
-import { Filters, MakesList, TypesList, YearsList } from '@/lib/vehicles';
+import { Filters } from '@/types/filters';
+import { MakeEntry, TypeEntry, YearEntry } from '@/types/vehicles';
 import { normalizeName, has } from '@/utils';
 import { usePathname, useRouter } from 'next/navigation';
-import React, { useTransition } from 'react';
+import React, { useEffect, useRef, useTransition } from 'react';
+import { TextBox } from '../ui/TextBox';
 
 export type BrowseFiltersProps = {
-	makes: MakesList;
-	types: TypesList;
-	years: YearsList;
+	makes: MakeEntry[];
+	types: TypeEntry[];
+	years: YearEntry[];
 	filters: Filters;
 };
 
@@ -16,23 +18,45 @@ export function BrowseFilters({ makes, types, years, filters }: BrowseFiltersPro
 	const router = useRouter();
 	const pathname = usePathname();
 	const [, startTransition] = useTransition();
+	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+	useEffect(() => () => clearTimeout(timer.current), []);
+
+	const submit = (form: HTMLFormElement) => {
+		const params = new URLSearchParams();
+
+		for (const [key, value] of new FormData(form)) {
+			if (typeof value === 'string' && value.trim() !== '') params.append(key, value.trim());
+		}
+
+		const query = params.toString();
+
+		startTransition(() => {
+			router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+		});
+	};
 
 	return (
 		<form
+			onSubmit={(e) => {
+				e.preventDefault();
+				clearTimeout(timer.current);
+				submit(e.currentTarget);
+			}}
 			onChange={(e) => {
-				const params = new URLSearchParams();
+				const form = e.currentTarget;
+				const isText = e.target.type === 'search';
 
-				for (const [key, value] of new FormData(e.currentTarget)) {
-					if (typeof value === 'string') params.append(key, value);
+				clearTimeout(timer.current);
+
+				if (isText) {
+					timer.current = setTimeout(() => submit(form), 300);
+				} else {
+					submit(form);
 				}
-
-				const query = params.toString();
-
-				startTransition(() => {
-					router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-				});
 			}}>
 			<div className='py-8 flex flex-col'>
+				<TextBox type='search' name='q' defaultValue={filters.q} placeholder='Search models...' />
 				<h2 className='font-staatliches text-3xl'>Brand</h2>
 				{makes.map((i) => (
 					<label key={`make-${i.make_key}`} className='ml-2 flex items-center gap-2 text-zinc-600'>

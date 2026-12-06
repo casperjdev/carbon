@@ -1,16 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Filters } from '@/lib/vehicles';
-import { loadMore } from '../../lib/actions';
 import { Button } from '../ui/Button';
 
+export type ActionType = (cursor: number) => Promise<ReactNode>;
+
 export function LoadMore({
-	filters,
+	action,
 	cursor,
 	fallback,
 }: {
-	filters: Filters;
+	action: ActionType;
 	cursor: number;
 	fallback: ReactNode;
 }) {
@@ -28,14 +28,14 @@ export function LoadMore({
 
 				observer.disconnect();
 				setStatus('loading');
-				loadMore(filters, cursor).then(setNext, () => setStatus('error'));
+				action(cursor).then(setNext, () => setStatus('error'));
 			},
-			{ rootMargin: '600px' }, // start loading before the user reaches the bottom
+			{ rootMargin: '600px' },
 		);
 
 		observer.observe(el);
 		return () => observer.disconnect();
-	}, [filters, cursor, status]);
+	}, [action, cursor, status]);
 
 	if (next) return <>{next}</>;
 
@@ -43,7 +43,7 @@ export function LoadMore({
 		<>
 			{status === 'loading' && fallback}
 			{status === 'error' ? (
-				<Button className='col-span-full' onClick={() => setStatus('idle')}>
+				<Button className='col-span-full py-4' onClick={() => setStatus('idle')}>
 					Failed to load. Retry
 				</Button>
 			) : (

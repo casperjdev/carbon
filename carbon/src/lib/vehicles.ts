@@ -5,6 +5,8 @@ import { cache } from 'react';
 import { mainstreamMakes } from '@/constants';
 import { normalizeName } from '@/utils';
 import { supabase as sb } from '@/utils/supabase/private';
+import { Filters } from '@/types/filters';
+import { Card, MakeEntry, MotorcycleDetails, TypeEntry, YearEntry } from '@/types/vehicles';
 
 type MotoModelsInfo = {
 	Make_ID: number;
@@ -13,42 +15,10 @@ type MotoModelsInfo = {
 	Model_Name: string;
 };
 
-export type Filters = {
-	makes?: string[];
-	years?: number[];
-	types?: string[];
-};
-
 type NormalizedFilters = {
 	makes: string[];
 	years: number[];
 	types: Set<string>;
-};
-
-export type MakesList = {
-	make_key: string;
-	make: string;
-	models: number;
-}[];
-
-export type TypesList = {
-	type: string;
-	models: number;
-}[];
-
-export type YearsList = {
-	year: string;
-	models: number;
-}[];
-
-export type Card = {
-	make: string;
-	model: string;
-	makeKey: string;
-	modelKey: string;
-	year: number;
-	type: string;
-	years: number[];
 };
 
 export type Candidate = {
@@ -85,23 +55,13 @@ type ChunkResult = {
 	done: boolean;
 };
 
-export type SingleMotorcycleDetail = {
-	make: string;
-	model: string;
-	makeKey: string;
-	modelKey: string;
-	year: number;
-	specs: SpecRow['specs'];
-	years: number[];
-};
-
 const pairId = (makeKey: string, modelKey: string) => `${makeKey}|${modelKey}`;
 const missId = (id: string, year: number) => `${id}|${year}`;
 
 const INITIAL_CHUNK_SIZE = 8;
 const MAX_CHUNK_SIZE = 32;
 
-export async function getAllMotoTypes(): Promise<TypesList> {
+export async function getAllMotoTypes(): Promise<TypeEntry[]> {
 	const { data, error } = await sb.from('motorcycle_types').select('type, models').order('type');
 
 	if (error) {
@@ -112,7 +72,7 @@ export async function getAllMotoTypes(): Promise<TypesList> {
 	return data ?? [];
 }
 
-export async function getAllMotoMakes(): Promise<MakesList> {
+export async function getAllMotoMakes(): Promise<MakeEntry[]> {
 	const { data, error } = await sb
 		.from('motorcycle_makes')
 		.select('make_key, make, models')
@@ -126,7 +86,7 @@ export async function getAllMotoMakes(): Promise<MakesList> {
 	return data ?? [];
 }
 
-export async function getAllMotoYears(): Promise<YearsList> {
+export async function getAllMotoYears(): Promise<YearEntry[]> {
 	const { data, error } = await sb
 		.from('motorcycle_years')
 		.select('year, models')
@@ -501,7 +461,13 @@ export async function getModelChunk(filters: Filters, cursor = 0, size = 16): Pr
 		types: new Set((filters.types ?? []).map((t) => t.trim().toLowerCase()).filter(Boolean)),
 	};
 
-	const all = await getModelCandidates(normalized.makes.join('|'), normalized.years.join(','));
+	const qKey = normalizeName(filters.q ?? '');
+
+	let all = await getModelCandidates(normalized.makes.join('|'), normalized.years.join(','));
+
+	if (qKey) {
+		all = all.filter((c) => `${c.makeKey}${c.modelKey}`.includes(qKey));
+	}
 
 	const pageSize = Math.max(0, Math.floor(size));
 	let nextCursor = Math.max(0, Math.floor(cursor));
@@ -570,21 +536,11 @@ export async function getModelChunk(filters: Filters, cursor = 0, size = 16): Pr
 	};
 }
 
-export type MotorcycleDetail = {
-	make: string;
-	model: string;
-	makeKey: string;
-	modelKey: string;
-	year: number;
-	specs: SpecRow['specs'];
-	years: number[];
-};
-
 export async function getSingleMotorcycle(
 	makeKey: string,
 	modelKey: string,
 	year: number,
-): Promise<MotorcycleDetail | null> {
+): Promise<MotorcycleDetails | null> {
 	if (!Number.isInteger(year) || year < 1950 || year > 2030) return null;
 
 	const { data, error } = await sb

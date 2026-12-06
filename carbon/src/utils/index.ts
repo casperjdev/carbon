@@ -13,6 +13,12 @@ export const prettifyName = (s: unknown) => {
 	return filtered.charAt(0).toUpperCase() + filtered.slice(1);
 };
 
+export const clean = (v: unknown): string | null => {
+	if (v === null || v === undefined) return null;
+	const s = String(v).trim();
+	return s === '' ? null : s;
+};
+
 export const asArray = (v: unknown): string[] =>
 	Array.isArray(v) ? v.map(String) : v == null || v === '' ? [] : [String(v)];
 

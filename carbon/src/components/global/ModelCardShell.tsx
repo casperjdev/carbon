@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 type Props = {
 	children: ReactNode; // server-rendered card content
-	selector: ReactNode; // <ModelYearSelector />
+	selector: ReactNode; // <BrowseYearSelector />
 };
 
 export const ModelCardShell = ({ children, selector }: Props) => {
@@ -39,7 +39,7 @@ export const ModelCardShell = ({ children, selector }: Props) => {
 					setOpen((o) => !o);
 				}
 			}}
-			className='bg-zinc-50 rounded-b-md rounded-tr-md shadow-2xl relative overflow-hidden flex-1 hover:bg-neutral-200 transition-colors duration-200 ease-in-out cursor-pointer'>
+			className='bg-zinc-300 rounded-b-md rounded-tr-md shadow-2xl relative overflow-hidden flex-1 hover:bg-neutral-200 transition-colors duration-200 ease-in-out cursor-pointer'>
 			<div className='md:flex flex-row h-full relative z-0'>
 				{children}
 

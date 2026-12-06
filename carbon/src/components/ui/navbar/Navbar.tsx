@@ -17,7 +17,7 @@ export const Navbar = async () => {
 	const items = {
 		brands: brands.sort(),
 		types: types.map((i) => i.type),
-		years: years.map((i) => i.year),
+		years: years.map((i) => String(i.year)),
 	};
 
 	return (

@@ -1,19 +1,17 @@
 import { Suspense } from 'react';
 import { mainstreamMakes } from '@/constants';
-import { getAllMotoMakes, getAllMotoTypes, getAllMotoYears, type Filters } from '@/lib/vehicles';
-import { ModelChunk } from '@/components/browse/ModelChunk';
-import { BrowseFilters } from '@/components/browse/BrowseFilters';
-import { ModelCardSkeleton } from '@/components/browse/ModelCard';
+import { getAllMotoMakes, getAllMotoTypes, getAllMotoYears } from '@/lib/vehicles';
+import { ModelChunk } from '@/components/global/ModelChunk';
+import { ModelCardSkeleton } from '@/components/global/ModelCard';
 import { normalizeName, toArray } from '@/utils';
-import { Filter, FilterIcon } from 'lucide-react';
 import { BrowseSidebar } from '@/components/browse/BrowseSidebar';
-
-type Param = string | string[] | undefined;
+import { browseConfig } from '@/components/browse/config';
+import { Filters, Param } from '@/types/filters';
 
 export default async function Page({
 	searchParams,
 }: {
-	searchParams: Promise<{ make?: Param; year?: Param; type?: Param }>;
+	searchParams: Promise<{ make?: Param; year?: Param; type?: Param; q?: Param }>;
 }) {
 	const sp = await searchParams;
 
@@ -45,6 +43,7 @@ export default async function Page({
 					.filter(Boolean),
 			),
 		],
+		q: toArray(sp.q)[0]?.trim().slice(0, 60) || undefined,
 	};
 
 	return (
@@ -54,7 +53,7 @@ export default async function Page({
 				<BrowseSidebar {...{ makes, types, years, filters }} />
 				<div className='flex-5 grid 2xl:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-2 lg:px-8 px-2 py-8'>
 					<Suspense key={JSON.stringify(filters)} fallback={<ModelCardSkeleton count={3} />}>
-						<ModelChunk infinite filters={filters} chunkSize={3} pageSize={15} />
+						<ModelChunk filters={filters} config={browseConfig} />
 					</Suspense>
 				</div>
 			</div>

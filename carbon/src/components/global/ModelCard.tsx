@@ -1,17 +1,19 @@
-import { Card } from '@/lib/vehicles';
-import { SVGProps, FC } from 'react';
-import Image from 'next/image';
-import { ModelYearSelector } from './ModelYearSelector';
+import { SVGProps, FC, ComponentType } from 'react';
 import { ModelCardShell } from './ModelCardShell';
+import { Card } from '@/types/vehicles';
 
 type SvgComponent = FC<SVGProps<SVGElement>>;
 
-type ModelCardProps = {
+export type TemplateProps = { item: Card; imageUrl: string };
+
+export type ModelCardProps = {
 	item: Card;
 	imageUrl: string;
+	CardTemplate: ComponentType<TemplateProps>;
+	MenuTemplate: ComponentType<TemplateProps>;
 };
 
-export const ModelCard = async ({ item, imageUrl }: ModelCardProps) => {
+export const ModelCard = async ({ item, imageUrl, CardTemplate, MenuTemplate }: ModelCardProps) => {
 	const brand = item.makeKey;
 	const { default: BrandLogo } = (await import(`@/assets/brands/${brand}.svg`)) as {
 		default: SvgComponent;
@@ -28,21 +30,8 @@ export const ModelCard = async ({ item, imageUrl }: ModelCardProps) => {
 					{item.type.toUpperCase()}
 				</span>
 			</div>
-			<ModelCardShell selector={<ModelYearSelector item={item} />}>
-				<div className='flex justify-center items-center absolute -z-10 inset-0 max-md:size-full w-1/2'>
-					<Image
-						src={imageUrl}
-						width={512}
-						height={512}
-						alt={`${item.makeKey}-${item.modelKey}-image`}
-						className='w-full h-full object-contain object-center'
-					/>
-				</div>
-				<div className='p-2 h-full w-max ml-auto text-end bg-linear-90 from-0% from-transparent to-100% to-zinc-50'>
-					<h2 className='font-extralight md:text-3xl -mb-3'>{item.make}</h2>
-					<h2 className='font-staatliches md:text-5xl text-3xl'>{item.model}</h2>
-					<p className='text-zinc-600'>Latest release: {item.year}</p>
-				</div>
+			<ModelCardShell selector={<MenuTemplate item={item} imageUrl={imageUrl} />}>
+				<CardTemplate item={item} imageUrl={imageUrl} />
 			</ModelCardShell>
 		</div>
 	);
@@ -57,7 +46,7 @@ export const ModelCardSkeleton = ({ count }: { count: number }) => {
 						<span className='bg-zinc-800 p-1 w-12 h-6 rounded-tl-md flex flex-row gap-1'></span>
 						<span className='bg-zinc-600 p-1 w-12 h-6 rounded-tr-md flex flex-row gap-1'></span>
 					</div>
-					<div className='bg-zinc-50 rounded-b-md rounded-tr-md shadow-2xl relative overflow-hidden flex-1'>
+					<div className='bg-zinc-300 rounded-b-md rounded-tr-md shadow-2xl relative overflow-hidden flex-1'>
 						<div className='md:flex flex-row h-full'>
 							<div className='md:flex-1 flex justify-center items-center md:static absolute max-md:size-full bg-neutral-200 animate-pulse'></div>
 							<div className='flex-1 p-2 h-full text-end'>
