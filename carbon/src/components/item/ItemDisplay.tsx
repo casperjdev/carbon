@@ -53,7 +53,12 @@ export const ItemDisplay = async ({ item }: { item: MotorcycleDetails }) => {
 						</React.Fragment>
 					))}
 				</div>
-				<Button>Add to Favourites</Button>
+				<div className='flex md:flex-row flex-col justify-center items-center px-8 gap-2'>
+					<Button>Add to Favourites</Button>
+					<Link href={`/compare?m=${item.makeKey}_${item.modelKey}_${item.year}`}>
+						<Button variant='clear'>Compare with another model</Button>
+					</Link>
+				</div>
 			</span>
 		</div>
 	);
