@@ -66,6 +66,10 @@ export const footerMenus = [
 				label: 'API Ninjas',
 				href: 'https://api-ninjas.com/api/motorcycles',
 			},
+			{
+				label: 'Car Images API',
+				href: 'https://carimagesapi.com/',
+			},
 		],
 	},
 	{

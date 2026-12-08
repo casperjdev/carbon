@@ -14,7 +14,7 @@ export const CompareCardTemplate = ({ item, imageUrl }: TemplateProps) => {
 				/>
 			</div>
 			<div className='p-2 h-full w-max ml-auto text-end bg-linear-90 from-0% from-transparent to-100% to-zinc-50'>
-				<h2 className='font-extralight md:text-3xl -mb-3'>{item.make}</h2>
+				<h2 className='font-extralight md:text-3xl '>{item.make}</h2>
 				<h2 className='font-staatliches md:text-5xl text-3xl'>{item.model}</h2>
 				<p className='text-zinc-600'>Latest release: {item.year}</p>
 			</div>

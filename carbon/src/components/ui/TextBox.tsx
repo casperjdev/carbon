@@ -14,7 +14,7 @@ export const TextBox = ({ state = 'normal', className, ...props }: TextBoxProps)
 	return (
 		<input
 			{...props}
-			className={`${className} w-full px-3 py-1 border-b bg-linear-180 from-0% from-transparent to-100% ${styles[state]} transition-colors duration-200 ease-in-out`}
+			className={`${className} w-full px-3 py-1 outline-none border-b bg-linear-180 from-0% from-transparent to-100% ${styles[state]} transition-colors duration-200 ease-in-out`}
 		/>
 	);
 };

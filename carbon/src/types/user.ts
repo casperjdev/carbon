@@ -1,4 +1,10 @@
-// types/user.ts
-import type { MotorcycleRef } from './vehicles';
+export type UserMotorcycle = {
+	make_key: string;
+	model_key: string;
+	year: number;
+};
 
-export type FavoriteRow = MotorcycleRef & { user_id: string };
+export type UserPreferences = {
+	preferences_brand: string[];
+	preferences_type: string[];
+};

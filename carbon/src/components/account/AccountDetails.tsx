@@ -14,7 +14,6 @@ type UpdateForm = z.infer<typeof updateSchema>;
 
 export const AccountDetails = ({ user }: { user: User }) => {
 	const [editing, setEditing] = useState(false);
-	const [isSigningOut, startSignOut] = useTransition();
 
 	const {
 		register,
@@ -40,12 +39,12 @@ export const AccountDetails = ({ user }: { user: User }) => {
 	};
 
 	return (
-		<form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-8'>
+		<form onSubmit={handleSubmit(onSubmit)} className='flex-1 flex flex-col gap-8'>
 			<div>
-				<h2 className='font-extralight md:text-5xl text-3xl -mb-3'>USERNAME</h2>
+				<h2 className='font-extralight md:text-5xl text-3xl'>USERNAME</h2>
 				{editing ? (
 					<TextBox
-						className='md:text-7xl text-5xl font-staatliches h-20'
+						className='md:text-7xl text-5xl font-staatliches md:h-20 h-14'
 						placeholder='Enter Username...'
 						state={`${!touchedFields.username ? 'normal' : errors.username ? 'error' : 'success'}`}
 						{...register('username')}
@@ -57,10 +56,10 @@ export const AccountDetails = ({ user }: { user: User }) => {
 				)}
 			</div>
 			<div>
-				<h2 className='font-extralight md:text-5xl text-3xl -mb-3'>E-MAIL</h2>
+				<h2 className='font-extralight md:text-5xl text-3xl'>E-MAIL</h2>
 				{editing ? (
 					<TextBox
-						className='md:text-7xl text-5xl font-staatliches h-20'
+						className='md:text-7xl text-5xl font-staatliches md:h-20 h-14'
 						placeholder='Enter E-Mail...'
 						state={`${!touchedFields.email ? 'normal' : errors.email ? 'error' : 'success'}`}
 						{...register('email')}
@@ -70,7 +69,7 @@ export const AccountDetails = ({ user }: { user: User }) => {
 				)}
 			</div>
 			<div>
-				<h2 className='font-extralight md:text-5xl text-3xl -mb-3'>WITH US SINCE:</h2>
+				<h2 className='font-extralight md:text-5xl text-3xl'>WITH US SINCE:</h2>
 				<h2 className='font-staatliches md:text-7xl text-5xl px-3 py-1'>
 					{new Date(user.created_at).toLocaleDateString()}
 				</h2>
@@ -85,14 +84,6 @@ export const AccountDetails = ({ user }: { user: User }) => {
 						Edit profile
 					</Button>
 				)}
-				<Button
-					type='button'
-					tone='danger'
-					variant='clear'
-					disabled={isSigningOut}
-					onClick={() => startSignOut(() => signOut())}>
-					Sign Out
-				</Button>
 			</div>
 		</form>
 	);

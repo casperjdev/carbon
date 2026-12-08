@@ -6,6 +6,13 @@ import { Button } from '../ui/Button';
 import { SvgComponent } from '@/types';
 import Link from 'next/link';
 
+// tutej do tego buttona poprostu wsadzic go w <form> ktory wywoluje akcje addFavourite / removeFavourite z /actions/user.ts
+// sugeruj sie np. AccountSignOut.tsx lub innymi
+// i pamietaj zeby sprawdzic czy faktycznie wysyła do bd
+// i nie komplikujmy bez sensu
+
+// i tutej rowniez na poczatku powinienes dodac do ostatnich za pomoca addRecent, w tym samym miejscu jest
+
 export const ItemDisplay = async ({ item }: { item: MotorcycleDetails }) => {
 	const imageUrl = await fetchMotorcycleImage(item.makeKey, item.modelKey, String(item.year));
 

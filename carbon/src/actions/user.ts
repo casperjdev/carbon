@@ -3,6 +3,7 @@
 import { MotorcycleRef } from '@/types/vehicles';
 import { createClient } from '@/utils/supabase/server';
 import { getUser, requireUser } from '@/lib/auth';
+import { revalidatePath } from 'next/cache';
 
 export async function addFavorite(item: MotorcycleRef) {
 	const user = await requireUser();
@@ -121,5 +122,7 @@ export async function updatePreferences(brands?: string[], types?: string[]) {
 		console.error('Error setting preferences:', error);
 		throw new Error('Failed to set preferences');
 	}
+	revalidatePath('/account');
+
 	return data;
 }

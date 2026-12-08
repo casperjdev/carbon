@@ -1,8 +1,10 @@
 import 'server-only';
 import { createClient } from '@/utils/supabase/server';
 import { requireUser } from './auth';
+import { MotorcycleRef } from '@/types/vehicles';
+import { UserMotorcycle, UserPreferences } from '@/types/user';
 
-export async function getFavorites() {
+export async function getFavorites(): Promise<UserMotorcycle[]> {
 	const user = await requireUser();
 	const sb = await createClient();
 
@@ -15,10 +17,10 @@ export async function getFavorites() {
 		console.error('Error fetching favorites:', error.message, error.code, error.details);
 		throw new Error('Failed to fetch favorites');
 	}
-	return data;
+	return data ?? [];
 }
 
-export async function getRecent() {
+export async function getRecent(): Promise<UserMotorcycle[]> {
 	const user = await requireUser();
 	const sb = await createClient();
 
@@ -34,7 +36,7 @@ export async function getRecent() {
 	return data;
 }
 
-export async function getPreferences() {
+export async function getPreferences(): Promise<UserPreferences> {
 	const user = await requireUser();
 	const sb = await createClient();
 
