@@ -1,18 +1,9 @@
+import { signOut } from '@/actions/auth';
 import { Button } from '@/components/ui/Button';
-import { getUser, signOut } from '@/lib/auth';
-import { redirect } from 'next/navigation';
+import { requireUser } from '@/lib/auth';
 
 export default async function Page() {
-	const user = await getUser();
-	if (!user.data.user) {
-		redirect('/register');
-	}
-
-	const onSubmit = async () => {
-		'use server';
-		await signOut();
-		redirect('/');
-	};
+	const user = await requireUser();
 
 	return (
 		<main className='w-full min-h-[calc(100svh-4rem)] flex flex-col relative'>
@@ -24,20 +15,20 @@ export default async function Page() {
 				<div>
 					<h2 className='font-extralight md:text-5xl text-3xl -mb-3'>USERNAME</h2>
 					<h2 className='font-staatliches md:text-7xl text-5xl'>
-						{user.data.user.user_metadata.display_name}
+						{user.user_metadata.display_name}
 					</h2>
 				</div>
 				<div>
 					<h2 className='font-extralight md:text-5xl text-3xl -mb-3'>E-MAIL</h2>
-					<h2 className='font-staatliches md:text-7xl text-5xl'>{user.data.user.email}</h2>
+					<h2 className='font-staatliches md:text-7xl text-5xl'>{user.email}</h2>
 				</div>
 				<div>
 					<h2 className='font-extralight md:text-5xl text-3xl -mb-3'>WITH US SINCE:</h2>
 					<h2 className='font-staatliches md:text-7xl text-5xl'>
-						{new Date(user.data.user.created_at).toLocaleDateString()}
+						{new Date(user.created_at).toLocaleDateString()}
 					</h2>
 				</div>
-				<form action={onSubmit}>
+				<form action={signOut}>
 					<Button type='submit' tone='danger' variant='clear'>
 						Sign Out
 					</Button>

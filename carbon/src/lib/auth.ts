@@ -1,38 +1,16 @@
-'use server';
-
+import 'server-only';
+import { cache } from 'react';
 import { createClient } from '@/utils/supabase/server';
+import { redirect } from 'next/navigation';
 
-export async function signInWithEmail(email: string, password: string) {
+export const getUser = cache(async () => {
 	const sb = await createClient();
+	const { data, error } = await sb.auth.getUser();
+	return error ? null : data.user;
+});
 
-	return await sb.auth.signInWithPassword({
-		email,
-		password,
-	});
-}
-
-export async function signUpWithEmail(name: string, email: string, password: string) {
-	const sb = await createClient();
-
-	return await sb.auth.signUp({
-		email,
-		password,
-		options: {
-			data: {
-				display_name: name,
-			},
-		},
-	});
-}
-
-export async function signOut() {
-	const sb = await createClient();
-
-	return await sb.auth.signOut();
-}
-
-export async function getUser() {
-	const sb = await createClient();
-
-	return await sb.auth.getUser();
-}
+export const requireUser = async () => {
+	const user = await getUser();
+	if (!user) redirect('/login');
+	return user;
+};

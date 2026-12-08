@@ -1,4 +1,4 @@
-'use server';
+import 'server-only';
 import { normalizeName } from '@/utils';
 import { supabase } from '@/utils/supabase/private';
 

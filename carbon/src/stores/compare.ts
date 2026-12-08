@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { getCompareSpecs } from '@/components/compare/actions';
 import { MotorcycleSpecs } from '@/types/vehicles';
+import { getCompareSpecs } from '@/actions/loader';
 
 export type Picked = {
 	id: string; // makeKey_modelKey_year

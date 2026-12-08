@@ -6,8 +6,7 @@ import { loginSchema } from '@/lib/validation';
 import * as z from 'zod';
 import { TextBox } from '@/components/ui/TextBox';
 import { Button } from '@/components/ui/Button';
-import { signInWithEmail, signUpWithEmail } from '@/lib/auth';
-import { redirect } from 'next/navigation';
+import { signInWithEmail, signUpWithEmail } from '@/actions/auth';
 import Link from 'next/link';
 
 type LoginForm = z.infer<typeof loginSchema>;
@@ -23,8 +22,7 @@ export default function Page() {
 		resolver: zodResolver(loginSchema),
 	});
 	const onSubmit: SubmitHandler<LoginForm> = (data) => {
-		const res = signInWithEmail(data.email, data.password);
-		redirect('/home');
+		signInWithEmail(data.email, data.password);
 	};
 
 	const password = watch('password');

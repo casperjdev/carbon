@@ -6,8 +6,7 @@ import { registerSchema } from '@/lib/validation';
 import * as z from 'zod';
 import { TextBox } from '@/components/ui/TextBox';
 import { Button } from '@/components/ui/Button';
-import { signUpWithEmail } from '@/lib/auth';
-import { redirect } from 'next/navigation';
+import { signUpWithEmail } from '@/actions/auth';
 import Link from 'next/link';
 
 type RegisterForm = z.infer<typeof registerSchema>;
@@ -24,7 +23,6 @@ export default function Page() {
 	});
 	const onSubmit: SubmitHandler<RegisterForm> = (data) => {
 		signUpWithEmail(data.username, data.email, data.password);
-		redirect('/home');
 	};
 
 	const password = watch('password');
