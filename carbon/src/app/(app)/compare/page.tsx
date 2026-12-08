@@ -57,7 +57,8 @@ export default async function Page({
 		<main className='flex flex-col'>
 			<CompareShell initial={initial}>
 				<CompareSearch q={filters.q} />
-				<div className='flex-5 grid 2xl:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-2 lg:px-8 px-2 py-8'>
+				<div className='relative flex-5 grid 2xl:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-2 lg:px-8 px-2 py-8'>
+					<div className='absolute -z-10 inset-0 w-full h-full text-zinc-800 pattern-[45deg] mask-alpha mask-x-from-25% pointer-events-none opacity-50' />
 					<Suspense fallback={<ModelCardSkeleton count={3} />}>
 						<ModelChunk filters={filters} config={compareConfig} />
 					</Suspense>

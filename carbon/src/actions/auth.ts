@@ -1,7 +1,8 @@
 'use server';
 
-import { loginSchema, registerSchema } from '@/lib/validation';
+import { loginSchema, registerSchema, updateSchema } from '@/lib/validation';
 import { createClient } from '@/utils/supabase/server';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 export async function signInWithEmail(email: string, password: string) {
@@ -43,4 +44,21 @@ export async function signOut() {
 	await sb.auth.signOut();
 
 	redirect('/');
+}
+
+export async function updateUser(username: string, email: string) {
+	const parsed = updateSchema.safeParse({ username, email });
+	if (!parsed.success) return { error: 'Invalid username or email' };
+
+	const sb = await createClient();
+	const { error } = await sb.auth.updateUser({
+		email: email,
+		data: {
+			display_name: username,
+		},
+	});
+
+	if (error) return { error: 'Failed to update user data.' };
+
+	revalidatePath('/account');
 }

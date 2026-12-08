@@ -30,3 +30,15 @@ export const loginSchema = z.object({
 	email: z.string().nonempty('Required'),
 	password: z.string().nonempty('Required'),
 });
+
+export const updateSchema = z.object({
+	username: z
+		.string()
+		.nonempty('Required')
+		.min(3, 'Username too short. (min. 3)')
+		.max(32, 'Username too long. (max. 32)'),
+	email: z
+		.string()
+		.nonempty('Required')
+		.regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Please enter a valid email address'),
+});

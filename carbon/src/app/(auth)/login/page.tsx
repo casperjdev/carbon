@@ -6,7 +6,7 @@ import { loginSchema } from '@/lib/validation';
 import * as z from 'zod';
 import { TextBox } from '@/components/ui/TextBox';
 import { Button } from '@/components/ui/Button';
-import { signInWithEmail, signUpWithEmail } from '@/actions/auth';
+import { signInWithEmail } from '@/actions/auth';
 import Link from 'next/link';
 
 type LoginForm = z.infer<typeof loginSchema>;

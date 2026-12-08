@@ -42,7 +42,6 @@ export const CompareShell = ({ initial, children }: { initial: Initial; children
 					<p className='py-12 text-center text-zinc-600'>Loading specs…</p>
 				))}
 
-			{/* hidden, not unmounted: scroll position and loaded pages survive */}
 			<div className={full ? 'hidden' : 'contents'}>{children}</div>
 		</>
 	);
