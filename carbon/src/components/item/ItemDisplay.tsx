@@ -5,16 +5,22 @@ import React from 'react';
 import { Button } from '../ui/Button';
 import { SvgComponent } from '@/types';
 import Link from 'next/link';
-
-// tutej do tego buttona poprostu wsadzic go w <form> ktory wywoluje akcje addFavourite / removeFavourite z /actions/user.ts
-// sugeruj sie np. AccountSignOut.tsx lub innymi
-// i pamietaj zeby sprawdzic czy faktycznie wysyła do bd
-// i nie komplikujmy bez sensu
-
-// i tutej rowniez na poczatku powinienes dodac do ostatnich za pomoca addRecent, w tym samym miejscu jest
+import { isFavorite } from '@/lib/user';
+import { addRecent } from '@/actions/user';
+import { ItemFavoriteButton } from './ItemFavoriteButton';
 
 export const ItemDisplay = async ({ item }: { item: MotorcycleDetails }) => {
-	const imageUrl = await fetchMotorcycleImage(item.makeKey, item.modelKey, String(item.year));
+	const motoRef = {
+		makeKey: item.makeKey,
+		modelKey: item.modelKey,
+		year: item.year,
+	};
+
+	const [imageUrl, isFav] = await Promise.all([
+		fetchMotorcycleImage(item.makeKey, item.modelKey, String(item.year)),
+		isFavorite(motoRef),
+		addRecent(motoRef),
+	]);
 
 	const { default: BrandLogo } = (await import(`@/assets/brands/${item?.makeKey}.svg`)) as {
 		default: SvgComponent;
@@ -61,7 +67,7 @@ export const ItemDisplay = async ({ item }: { item: MotorcycleDetails }) => {
 					))}
 				</div>
 				<div className='flex md:flex-row flex-col justify-center items-center px-8 gap-2'>
-					<Button>Add to Favourites</Button>
+					<ItemFavoriteButton item={motoRef} isFavorite={isFav} />
 					<Link href={`/compare?m=${item.makeKey}_${item.modelKey}_${item.year}`}>
 						<Button variant='clear'>Compare with another model</Button>
 					</Link>
