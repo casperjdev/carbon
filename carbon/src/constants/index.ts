@@ -161,3 +161,26 @@ export const specGroups = [
 		],
 	},
 ] as const;
+
+export const featuredModels = [
+	{
+		src: 'cb400n',
+		href: 'honda_cb1100_2017',
+	},
+	{
+		src: 'cbr650f',
+		href: 'honda_cbr650r_2025',
+	},
+	{
+		src: 'fxbb',
+		href: 'harley-davidson_forty-eight_2021',
+	},
+	{
+		src: 'r6',
+		href: 'yamaha_yzf-r6_2022',
+	},
+	{
+		src: 'vfr800',
+		href: 'honda_cbf600_2009',
+	},
+];

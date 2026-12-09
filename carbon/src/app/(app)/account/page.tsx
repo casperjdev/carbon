@@ -15,7 +15,7 @@ export default async function Page() {
 	return (
 		<main className='w-full min-h-[calc(100svh-4rem)] flex flex-col relative py-16 px-4 gap-8'>
 			<div className='absolute inset-0 -z-10 w-full h-full text-zinc-800 pattern-[45deg] mask-alpha mask-x-from-25% pointer-events-none opacity-50' />
-			<h1 className='font-staatliches absolute top-0 left-0 xl:leading-52 md:leading-27 leading-13 xl:text-[16rem] md:text-[8rem] text-[4rem] opacity-15 w-full text-5xl'>
+			<h1 className='font-staatliches absolute top-0 left-0 xl:leading-52 md:leading-27 leading-13 xl:text-[16rem] md:text-[8rem] text-[4rem] opacity-15 w-full'>
 				Account
 			</h1>
 			<div className='max-w-7xl w-full mx-auto flex-1 relative flex lg:flex-row flex-col justify-between gap-8'>
