@@ -17,8 +17,8 @@ export async function signInWithEmail(email: string, password: string) {
 	redirect('/home');
 }
 
-export async function signUpWithEmail(name: string, email: string, password: string) {
-	const parsed = registerSchema.safeParse({ name, email, password });
+export async function signUpWithEmail(username: string, email: string, password: string) {
+	const parsed = registerSchema.safeParse({ username, email, password });
 	if (!parsed.success) return { error: 'Failed to register user' };
 
 	const sb = await createClient();
@@ -28,7 +28,7 @@ export async function signUpWithEmail(name: string, email: string, password: str
 		password,
 		options: {
 			data: {
-				display_name: name,
+				display_name: username,
 			},
 		},
 	});

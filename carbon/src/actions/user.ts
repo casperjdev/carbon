@@ -58,14 +58,16 @@ export async function addRecent(item: MotorcycleRef) {
 
 	const { data, error } = await sb
 		.from('user_recently_viewed')
-		.insert([
+		.upsert(
 			{
 				user_id: user.id,
 				make_key: item.makeKey,
 				model_key: item.modelKey,
 				year: item.year,
+				viewed_at: new Date().toISOString(),
 			},
-		])
+			{ onConflict: 'user_id,make_key,model_key,year' },
+		)
 		.select();
 
 	if (error) {

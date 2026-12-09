@@ -53,3 +53,16 @@
 		transparent 50.1%
 	);
 }
+
+.swiper-pagination-progressbar {
+	background-color: var(--color-zinc-50) !important;
+}
+
+.swiper-pagination-progressbar-fill {
+	background-color: var(--color-zinc-800) !important;
+}
+
+.swiper-button-prev,
+.swiper-button-next {
+	color: var(--color-zinc-800) !important;
+}
