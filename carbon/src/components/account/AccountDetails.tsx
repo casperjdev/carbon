@@ -27,6 +27,7 @@ export const AccountDetails = ({ user }: { user: User }) => {
 		},
 		resolver: zodResolver(updateSchema),
 	});
+
 	const onSubmit: SubmitHandler<UpdateForm> = async (data) => {
 		if (data.email === user.email && data.username === user.user_metadata.display_name) {
 			setEditing(false);

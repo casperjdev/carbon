@@ -30,7 +30,6 @@ export const useCompareStore = create<State>((set, get) => ({
 	seed: (picked, specs) => set({ picked, specs, seeded: true }),
 
 	pick: (p) => {
-		console.log('pick', p.id);
 		set((s) => ({ picked: [...s.picked.filter((x) => x.id !== p.id), p].slice(-2) }));
 
 		// start fetching specs immediately; usually done before the second pick

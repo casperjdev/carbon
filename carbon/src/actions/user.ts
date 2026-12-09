@@ -108,19 +108,18 @@ export async function updatePreferences(brands?: string[], types?: string[]) {
 	const user = await requireUser();
 	const sb = await createClient();
 
-	const updatePayload: Record<string, any> = {};
-	if (brands !== undefined && brands !== null) updatePayload.preferences_brand = brands;
-	if (types !== undefined && types !== null) updatePayload.preferences_type = types;
-
-	if (Object.keys(updatePayload).length === 0) {
-		return { success: true, message: 'No preferences to update.' };
-	}
-
-	const { data, error } = await sb.from('users').update(updatePayload).eq('id', user.id).select();
+	const { data, error } = await sb
+		.from('users')
+		.update({
+			preferences_brand: brands,
+			preferences_type: types,
+		})
+		.eq('id', user.id)
+		.select();
 
 	if (error) {
 		console.error('Error setting preferences:', error);
-		throw new Error('Failed to set preferences');
+		throw new Error(error.message);
 	}
 	revalidatePath('/account');
 
