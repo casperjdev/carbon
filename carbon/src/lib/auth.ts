@@ -14,3 +14,9 @@ export const requireUser = async () => {
 	if (!user) redirect('/login');
 	return user;
 };
+
+export const blockUser = async () => {
+	const user = await getUser();
+	if (user) redirect('/home');
+	return user;
+};
