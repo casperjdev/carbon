@@ -1,8 +1,32 @@
 import 'server-only';
 import { createClient } from '@/utils/supabase/server';
-import { requireUser } from './auth';
+import { getUser, requireUser } from './auth';
 import { MotorcycleRef } from '@/types/vehicles';
 import { UserMotorcycle, UserPreferences } from '@/types/user';
+
+export async function isFavorite(item: MotorcycleRef): Promise<boolean> {
+	const user = await getUser();
+	if (!user) return false;
+
+	const sb = await createClient();
+	const { data, error } = await sb
+		.from('user_favorites')
+		.select('id')
+		.match({
+			user_id: user.id,
+			make_key: item.makeKey,
+			model_key: item.modelKey,
+			year: item.year,
+		})
+		.maybeSingle();
+
+	if (error) {
+		console.error('Error checking favorite:', error.message, error.code, error.details);
+		return false;
+	}
+
+	return !!data;
+}
 
 export async function getFavorites(): Promise<UserMotorcycle[]> {
 	const user = await requireUser();

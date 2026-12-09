@@ -25,6 +25,7 @@ export async function addFavorite(item: MotorcycleRef) {
 		console.error('Error adding moto to favourites:', error.message, error.code, error.details);
 		throw new Error('Failed to add moto to favourites');
 	}
+	revalidatePath(`/item/${item.makeKey}_${item.modelKey}_${item.year}`);
 	return data;
 }
 
@@ -47,6 +48,7 @@ export async function removeFavourite(item: MotorcycleRef) {
 		console.error('Error removing moto from favorites:', error.message, error.code, error.details);
 		throw new Error('Failed to remove moto from favorites');
 	}
+	revalidatePath(`/item/${item.makeKey}_${item.modelKey}_${item.year}`);
 	return data;
 }
 
