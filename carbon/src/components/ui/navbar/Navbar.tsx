@@ -5,7 +5,6 @@ import { Profile } from './Profile';
 import { getUser } from '@/lib/auth';
 import { getAllMotoTypes, getAllMotoYears } from '@/lib/vehicles';
 import { mainstreamMakes } from '@/constants';
-
 export const Navbar = async () => {
 	const user = await getUser();
 

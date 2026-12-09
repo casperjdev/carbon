@@ -1,6 +1,6 @@
 import { Logo } from '@/components/ui/Logo';
+import Image from 'next/image';
 import { ReactNode } from 'react';
-
 export default function AuthLayout({ children }: { children: ReactNode }) {
 	return (
 		<>
@@ -16,7 +16,13 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 				<div className='z-10 w-full max-w-lg'>{children}</div>
 			</main>
 			<div className='absolute inset-0 w-full h-full -z-100 flex items-center justify-center text-6xl text-zinc-800'>
-				placeholder for image
+				<Image
+					src={'/pictures/banners/5.jpg'}
+					alt={'moto'}
+					className='absolute inset-0 w-full h-full object-right object-cover opacity-50 pointer-events-none'
+					width={2048}
+					height={2048}
+				/>
 			</div>
 		</>
 	);
